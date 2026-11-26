@@ -1,0 +1,14 @@
+# PostgreSQL / Docker
+pgdata/
+*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Environment
+.env
+.env.local

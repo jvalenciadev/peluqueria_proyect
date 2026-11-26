@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: peluquerias_saas_pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: peluquerias_saas
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_dev_password
+    ports:
+      - "5846:5432"
+    volumes:
+      - pgdata_peluquerias_saas:/var/lib/postgresql/data
+      - ./sql/00-schema.sql:/docker-entrypoint-initdb.d/00-schema.sql:ro
+      - ./sql/01-seeds-referencia.sql:/docker-entrypoint-initdb.d/01-seeds-referencia.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d peluquerias_saas"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: peluquerias_saas_redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lru"]
+    ports:
+      - "6389:6379"
+    volumes:
+      - redisdata_peluquerias_saas:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata_peluquerias_saas:
+  redisdata_peluquerias_saas:
