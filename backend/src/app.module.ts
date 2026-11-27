@@ -1,6 +1,7 @@
 import { MiddlewareConsumer, Module, NestModule, RequestMethod } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 
 // Configs
 import { configValidationSchema } from './config/config.validation';
@@ -83,6 +84,9 @@ import { AppService } from './app.service';
       validationSchema: configValidationSchema,
     }),
 
+    // ── Rate Limiting global (100 req/min por IP) ────────────────────────────
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
+
     // ── Infraestructura ─────────────────────────────────────────────────────
     PrismaModule,
     RedisModule,
@@ -114,7 +118,8 @@ import { AppService } from './app.service';
   providers: [
     AppService,
 
-    // ── Guards globales (orden estricto: JWT → Tenant → Roles → Permisos) ───
+    // ── Guards globales (orden estricto: Throttler → JWT → Tenant → Roles → Permisos) ───
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: TenantGuard },
     { provide: APP_GUARD, useClass: RolesGuard },

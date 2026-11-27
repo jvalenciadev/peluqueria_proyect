@@ -19,7 +19,13 @@ interface JwtWsPayload {
 
 @WebSocketGateway({
   namespace: '/ws',
-  cors: { origin: '*', credentials: true },
+  cors: {
+    origin: (process.env.ALLOWED_ORIGINS ?? '')
+      .split(',')
+      .map((o) => o.trim())
+      .filter(Boolean),
+    credentials: true,
+  },
 })
 export class NotificacionesGateway
   implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect, OnModuleDestroy {

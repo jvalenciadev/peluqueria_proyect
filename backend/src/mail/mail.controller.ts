@@ -1,8 +1,10 @@
 import { Body, Controller, Post } from '@nestjs/common';
 import { MailgunService } from './mailgun.service';
 import { SendTestEmailDto } from './dto/send-test-email.dto';
+import { Roles } from '../common/decorators/roles.decorator';
 
 @Controller('mail')
+@Roles('SUPERADMIN', 'DUENO', 'ADMIN')
 export class MailController {
   constructor(private readonly mailgunService: MailgunService) {}
 

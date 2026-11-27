@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Post,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { RegistroClienteDto } from './dto/registro-cliente.dto';
@@ -22,6 +23,7 @@ export class AuthController {
 
   /** POST /api/v1/auth/login */
   @Public()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Post('login')
   @HttpCode(HttpStatus.OK)
   login(@Body() dto: LoginDto) {
@@ -30,6 +32,7 @@ export class AuthController {
 
   /** POST /api/v1/auth/registro-cliente */
   @Public()
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('registro-cliente')
   @HttpCode(HttpStatus.CREATED)
   registroCliente(@Body() dto: RegistroClienteDto) {
@@ -55,6 +58,7 @@ export class AuthController {
 
   /** POST /api/v1/auth/olvide-clave */
   @Public()
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('olvide-clave')
   @HttpCode(HttpStatus.OK)
   async olvideClave(@Body() dto: OlvideClavDto) {

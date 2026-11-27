@@ -17,4 +17,4 @@ import { ReporteWorker } from './reporte.worker';
     ReporteWorker,
   ],
 })
-export class WorkersModule {}
+export class WorkersModule { }
