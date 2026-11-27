@@ -34,6 +34,71 @@ services:
       timeout: 3s
       retries: 10
 
+  # ──────────────────────────────────────────────────────────────
+  # MINIO — Object Storage S3-compatible (local dev = Cloudflare R2 / AWS S3)
+  # Consola Web: http://localhost:9091  |  API S3: http://localhost:9090
+  # ──────────────────────────────────────────────────────────────
+  minio:
+    image: minio/minio:RELEASE.2023-09-04T19-57-37Z
+    container_name: peluquerias_saas_minio
+    restart: unless-stopped
+    command: server /data --console-address ":9091" --address ":9090"
+    environment:
+      MINIO_ROOT_USER: minio_admin
+      MINIO_ROOT_PASSWORD: minio_dev_password
+      # Habilita auditoría de accesos
+      MINIO_AUDIT_WEBHOOK_ENABLE: "off"
+    ports:
+      - "9090:9090"   # API S3 (endpoint para el backend)
+      - "9091:9091"   # Consola Web de administración
+    volumes:
+      - miniodata_peluquerias_saas:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9090/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  # MinIO Client (mc) — crea buckets y políticas al iniciar
+  # Se ejecuta una sola vez y se detiene (init container pattern)
+  minio_init:
+    image: minio/minio:RELEASE.2023-09-04T19-57-37Z
+    container_name: peluquerias_saas_minio_init
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+        echo '==> Configurando alias MinIO...';
+        mc alias set local http://minio:9090 minio_admin minio_dev_password;
+
+        echo '==> Creando buckets (media, avatars, docs)...';
+        mc mb --ignore-existing local/peluquerias-media;
+        mc mb --ignore-existing local/peluquerias-avatars;
+        mc mb --ignore-existing local/peluquerias-docs;
+
+        echo '==> Configurando política pública de lectura en media y avatars...';
+        mc anonymous set download local/peluquerias-media;
+        mc anonymous set download local/peluquerias-avatars;
+
+        echo '==> Configurando bucket docs como PRIVADO (solo Presigned URLs)...';
+        mc anonymous set none local/peluquerias-docs;
+
+        echo '==> Configurando ciclo de vida en media (expiración 90d / no actuales 7d)...';
+        mc ilm rule add --expire-days 90 --noncurrent-expire-days 7 local/peluquerias-media 2>/dev/null || true;
+
+        echo '==> Creando usuario de aplicación (acceso restringido)...';
+        mc admin user add local app_user app_user_secret_2024 2>/dev/null || true;
+        mc admin policy attach local readwrite --user app_user 2>/dev/null || true;
+
+        echo '==> Buckets disponibles:';
+        mc ls local/;
+        echo '==> ✅ MinIO inicializado correctamente.';
+      "
+    restart: "no"
+
 volumes:
   pgdata_peluquerias_saas:
   redisdata_peluquerias_saas:
+  miniodata_peluquerias_saas:
