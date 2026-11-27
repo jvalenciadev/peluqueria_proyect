@@ -10,6 +10,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { NegocioId } from '../common/decorators/negocio-id.decorator';
 import { Permisos } from '../common/decorators/permisos.decorator';
@@ -38,6 +39,7 @@ export class CitasController {
 
   /** POST /api/v1/citas */
   @UseGuards(SuscripcionGuard)
+  @Throttle({ default: { limit: 15, ttl: 60_000 } })
   @Permisos('cita.gestionar')
   @Post()
   @HttpCode(HttpStatus.CREATED)

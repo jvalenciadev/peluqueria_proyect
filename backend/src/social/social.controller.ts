@@ -8,6 +8,7 @@ import {
   ParseIntPipe,
   DefaultValuePipe,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { SocialService } from './social.service';
 import {
   CrearPublicacionDto,
@@ -26,6 +27,7 @@ export class SocialController {
   constructor(private readonly socialService: SocialService) {}
 
   @Public()
+  @Throttle({ default: { limit: 40, ttl: 60_000 } })
   @Get('feed')
   async feed(
     @Query('establecimiento_id') establecimientoId?: string,
@@ -56,6 +58,7 @@ export class SocialController {
     return this.socialService.toggleLike(id, usuario.sub);
   }
 
+  @Throttle({ default: { limit: 15, ttl: 60_000 } })
   @Post('publicaciones/:id/comentarios')
   async comentar(
     @Param('id', ParseUuidPipe) id: string,
@@ -65,6 +68,7 @@ export class SocialController {
     return this.socialService.comentar(id, usuario.sub, dto);
   }
 
+  @Throttle({ default: { limit: 15, ttl: 60_000 } })
   @Post('calificaciones')
   async calificar(
     @CurrentUser() usuario: AuthenticatedRequestUser,

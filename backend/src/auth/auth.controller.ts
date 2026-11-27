@@ -41,6 +41,7 @@ export class AuthController {
 
   /** POST /api/v1/auth/refrescar-token */
   @Public()
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @Post('refrescar-token')
   @HttpCode(HttpStatus.OK)
   async refrescarToken(@Body() dto: RefreshTokenDto) {
@@ -68,6 +69,7 @@ export class AuthController {
 
   /** POST /api/v1/auth/restablecer-clave */
   @Public()
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('restablecer-clave')
   @HttpCode(HttpStatus.OK)
   async restablecerClave(@Body() dto: RestablecerClaveDto) {

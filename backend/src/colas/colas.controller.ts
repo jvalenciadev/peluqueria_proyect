@@ -10,6 +10,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { NegocioId } from '../common/decorators/negocio-id.decorator';
 import { Permisos } from '../common/decorators/permisos.decorator';
@@ -52,6 +53,7 @@ export class ColasController {
 
   /** POST /api/v1/colas/tickets (protegido con IdempotencyMiddleware) */
   @UseGuards(SuscripcionGuard)
+  @Throttle({ default: { limit: 15, ttl: 60_000 } })
   @Permisos('cola.crear_presencial')
   @Post('tickets')
   @HttpCode(HttpStatus.CREATED)
