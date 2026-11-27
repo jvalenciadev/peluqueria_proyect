@@ -63,13 +63,13 @@ A continuación se detallan las vulnerabilidades reales, cómo intentaría explo
 - **La Mitigación Técnica con Algoritmo Token Bucket en Redis:**
   Implementar **Rate Limiting por Nivel** mediante Nginx / Cloudflare y Middleware Redis (`redis-cell` o scripts Lua atómicos):
 
-| Endpoint / Módulo | Límite Máximo | Ventana | Identificador de Bloqueo | Acción ante Infracción |
-|---|:---:|:---:|---|---|
-| `POST /auth/login` | 5 intentos | 1 minuto | IP + Correo | Bloqueo temporal por 15 min (`429 Too Many Requests`) + Notificación de alerta. |
-| `POST /auth/olvide-clave` | 3 intentos | 1 hora | IP + Correo | `429 Too Many Requests`. |
-| `POST /colas/tickets` | 10 turnos | 1 hora | `usuario_id` + Device Fingerprint | Previene acaparamiento ficticio de turnos. |
-| Endpoints Públicos de Búsqueda | 60 peticiones | 1 minuto | IP | `429 Too Many Requests`. |
-| API General Autenticada | 300 peticiones | 1 minuto | `usuario_id` | Control de cuota por token. |
+| Endpoint / Módulo              | Límite Máximo  | Ventana  | Identificador de Bloqueo          | Acción ante Infracción                                                          |
+| ------------------------------ | :------------: | :------: | --------------------------------- | ------------------------------------------------------------------------------- |
+| `POST /auth/login`             |   5 intentos   | 1 minuto | IP + Correo                       | Bloqueo temporal por 15 min (`429 Too Many Requests`) + Notificación de alerta. |
+| `POST /auth/olvide-clave`      |   3 intentos   |  1 hora  | IP + Correo                       | `429 Too Many Requests`.                                                        |
+| `POST /colas/tickets`          |   10 turnos    |  1 hora  | `usuario_id` + Device Fingerprint | Previene acaparamiento ficticio de turnos.                                      |
+| Endpoints Públicos de Búsqueda | 60 peticiones  | 1 minuto | IP                                | `429 Too Many Requests`.                                                        |
+| API General Autenticada        | 300 peticiones | 1 minuto | `usuario_id`                      | Control de cuota por token.                                                     |
 
 ---
 
@@ -86,7 +86,7 @@ A continuación se detallan las vulnerabilidades reales, cómo intentaría explo
     v_limite := LEAST(COALESCE(p_limite, 20), 100); -- Máximo 100 resultados
     ```
   - **Índice Espacial GiST Indexado:**
-    Las búsquedas usan el operador espacial `ST_DWithin` que aprovecha el índice GiST (`idx_establecimientos_ubicacion_geog`), evitando Table Scans secuenciales.
+    Las búsquedas usan el operador espacial `ST_DWithin` que aprovecha el índice GiST (`idx_establecimientos_ubicacion_gist`), evitando Table Scans secuenciales.
 
 ---
 

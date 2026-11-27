@@ -74,7 +74,7 @@ A continuación se audita cada una de las **58 tablas físicas** verificando que
 |  55   | `notificaciones`                 | Módulo 14: Notificaciones      | `GET /notificaciones`, `PUT /notificaciones/{id}/leer`, `PUT /notificaciones/marcar-todas-leidas`, `POST /notificaciones/difusion-negocio`                                                                                                                                                                                                                        |   100%    |
 |  56   | `claves_idempotencia`            | Infraestructura HTTP Backend   | Validado automáticamente en middleware vía cabecera `Idempotency-Key` en todos los `POST` críticos.                                                                                                                                                                                                                                                               |   100%    |
 |  57   | `eventos_outbox`                 | Worker / Stream Gateway        | `GET /infra/outbox/pendientes`, retransmitido vía Redis Pub/Sub y WebSockets.                                                                                                                                                                                                                                                                                     |   100%    |
-|  58   | `auditoria_logs`                 | Módulo 18: SuperAdmin & Logs   | `GET /auditoria/logs` (Filtro por tabla, usuario y rango de fechas con diff JSONB).                                                                                                                                                                                                                                                                               |   100%    |
+|  58   | `auditoria_logs`                 | Módulo 19: SuperAdmin & Logs   | `GET /auditoria/logs` (Filtro por tabla, usuario y rango de fechas con diff JSONB).                                                                                                                                                                                                                                                                               |   100%    |
 
 ---
 
@@ -113,7 +113,7 @@ A continuación se audita cada una de las **58 tablas físicas** verificando que
    - Conexiones anónimas rechazadas en el handshake HTTP 101. Canales aislados por sucursal y autorización de rol.
 3. **Seguridad en PostGIS y Consultas Geoespaciales:**
    - La función `buscar_establecimientos_cercanos()` restringe el radio máximo mediante `LEAST(p_radio_metros, 50000)` (máx 50 km) y límite a 100 resultados para prevenir agotamiento de CPU por polígonos masivos.
-   - Parámetros tipados con Prepared Statements sobre índices espaciales GiST (`idx_establecimientos_ubicacion_geog`).
+   - Parámetros tipados con Prepared Statements sobre índices espaciales GiST (`idx_establecimientos_ubicacion_gist`).
 4. **Subida de Archivos Segura (Zero-Upload Backend):**
    - El backend nunca procesa binarios de video/foto. Se emiten Presigned URLs de Cloudflare R2 / AWS S3 con expiración de 5 minutos, Content-Type estricto (`video/mp4`, `image/jpeg`) y cuota máxima de 50MB.
 
@@ -186,7 +186,8 @@ A continuación se audita cada una de las **58 tablas físicas** verificando que
 | `POST`   | `/api/v1/auth/refrescar-token`         | Público     | `token_refresco`                             | Rota el JWT expirado sin requerir re-ingreso de contraseña.                                    |
 | `POST`   | `/api/v1/auth/olvide-clave`            | Público     | `correo`                                     | Genera token de recuperación temporal y encola correo.                                         |
 | `POST`   | `/api/v1/auth/restablecer-clave`       | Público     | `token_recuperacion, nueva_clave`            | Actualiza `password_hash` en `usuarios`.                                                       |
-| `POST`   | `/api/v1/auth/logout`                  | Autenticado | -                                            | Invalida la sesión activa y desvincula el dispositivo.                                         |
+| `POST`   | `/api/v1/auth/logout`                  | Autenticado | -                                            | Invalida la sesión activa (revoca `jti` en Redis) y desvincula el dispositivo.                 |
+| `GET`    | `/api/v1/auth/ws-ticket`               | Autenticado | -                                            | Emite ticket efímero de un solo uso (TTL 30s en Redis) para autenticar el handshake `wss://`.  |
 | `GET`    | `/api/v1/usuarios/perfil`              | Autenticado | -                                            | Retorna datos personales, avatar, rol global y perfiles asociados.                             |
 | `PUT`    | `/api/v1/usuarios/perfil`              | Autenticado | `nombre_completo, telefono, url_avatar`      | Modifica `usuarios`. Registra auditoría automática.                                            |
 | `PUT`    | `/api/v1/usuarios/cambiar-clave`       | Autenticado | `clave_actual, nueva_clave`                  | Valida hash actual y actualiza credencial.                                                     |
@@ -226,8 +227,7 @@ A continuación se audita cada una de las **58 tablas físicas** verificando que
 | `DELETE` | `/api/v1/establecimientos/{id}`           | Dueño / Admin     | -                                                              | Soft-delete de sucursal (`eliminado_en = now()`).                                                     |
 | `POST`   | `/api/v1/establecimientos/{id}/fotos`     | Admin / Encargado | `url_foto, es_portada, orden`                                  | Agrega imagen a la galería de la sucursal (`fotos_establecimiento`).                                  |
 | `DELETE` | `/api/v1/establecimientos/fotos/{fotoId}` | Admin / Encargado | -                                                              | Elimina foto de la galería.                                                                           |
-| `GET`    | `/api/v1/establecimientos/{id}/horarios`  | Público           | -                                                              | Horario de apertura y cierre por día de la semana (`horarios_establecimiento`).                       |
-| `PUT`    | `/api/v1/establecimientos/{id}/horarios`  | Admin / Encargado | `dias[{dia_semana, hora_apertura, hora_cierre, esta_abierto}]` | Configura jornada comercial del local.                                                                |
+| `GET`    | `/api/v1/establecimientos/{id}/horarios`  | Público           | -                                                              | Calcula la ventana operativa diaria agregando `horarios_empleado` activos y excepciones en `feriados_establecimiento`. |
 
 ---
 

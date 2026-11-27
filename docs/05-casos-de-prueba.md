@@ -12,7 +12,7 @@
 | **8** | **Servicio tarda más de lo previsto** | Recálculo de `inicio_estimado_en` y registro histórico en `estadisticas_duracion_servicio`. |
 | **9** | **Transferencia de ticket** | Locks ordenados por UUID, ticket original `TRANSFERIDO` y nuevo ticket enlazado vía `ticket_origen_id`. |
 | **10** | **Múltiples establecimientos** | Colas y stock (`inventario_establecimiento`) aislados por `establecimiento_id`. |
-| **11** | **Aislamiento RLS multi-tenant** | Rol `saas_app` con `app.negocio_actual_id` solo ve sus registros en 43 tablas protegidas con `FORCE ROW LEVEL SECURITY`. |
+| **11** | **Aislamiento RLS multi-tenant** | Rol `saas_app` con `app.negocio_actual_id` solo ve sus registros en 50 tablas protegidas con `FORCE ROW LEVEL SECURITY`. |
 | **12** | **Cuotas del SuperAdmin** | `trg_validar_cuota_plan` bloquea crear más establecimientos/empleados/productos que los permitidos por `planes_suscripcion` + extras. |
 | **13** | **Venta POS, stock y ganancias** | `trg_descontar_inventario_venta` descuenta stock y registra `movimientos_inventario`; `trg_sincronizar_totales_orden` calcula `subtotal` y `ganancia_bruta`. |
 | **14** | **Fidelidad 15 cortes y canje** | Al completar 15 tickets en `tickets_cola`, `trg_evaluar_fidelidad_ticket` emite cupón en `cupones` y notificación `CUPON_OTORGADO`; `trg_procesar_canje_cupon` bloquea doble canje. |

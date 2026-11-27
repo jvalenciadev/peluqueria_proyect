@@ -7,14 +7,15 @@
 - **Suscripciones SaaS:** `planes_suscripcion` 1:N `suscripciones_negocio` 1:N `pagos_saas`.
 - **Personal y Servicios:** `negocios` 1:N `empleados`; `empleados` N:M `establecimientos` vía `empleado_establecimientos`; `categorias_servicio` 1:N `servicios`; `establecimientos` N:M `servicios` vía `servicios_establecimiento`; `empleados` N:M `servicios` vía `servicios_empleado`.
 - **Horarios:** `empleados` 1:N `horarios_empleado` / `ausencias_empleado`; `establecimientos` 1:N `feriados_establecimiento`.
-- **Colas y Citas:** `usuarios` 1:1 `clientes`; `establecimientos`/`empleados` 1:N `citas_programadas` y `tickets_cola`; `tickets_cola` 1:N `ticket_servicios` y `historial_estados_ticket`; `tickets_cola` 1:1 `calificaciones`.
-- **POS, Productos y Ganancias:** `categorias_producto` 1:N `productos` 1:N `inventario_establecimiento` / `movimientos_inventario`; `turnos_caja` 1:N `ordenes_venta` 1:N `detalle_ordenes_venta` y `pagos_clientes`.
-- **Fidelidad y Comisiones:** `reglas_fidelidad` 1:N `cupones` 1:1 `canjes_cupon`; `empleados` 1:1 `reglas_comision_empleado`; `detalle_ordenes_venta` 1:N `comisiones_generadas`.
+- **Clientes, Favoritos y Dispositivos:** `usuarios` 1:1 `clientes`; `usuarios` 1:N `dispositivos_usuario`; `clientes` N:M `establecimientos`/`empleados` vía `clientes_favoritos`.
+- **Colas y Citas:** `establecimientos`/`empleados` 1:N `citas_programadas` y `tickets_cola`; `tickets_cola` 1:N `ticket_servicios` y `historial_estados_ticket`; `tickets_cola` 1:1 `calificaciones`.
+- **POS, Productos, Compras y Gastos:** `categorias_producto` 1:N `productos` 1:N `inventario_establecimiento` / `movimientos_inventario`; `proveedores` 1:N `compras_stock` 1:N `detalle_compras_stock`; `turnos_caja` 1:N `ordenes_venta` 1:N `detalle_ordenes_venta` y `pagos_clientes`; `establecimientos` 1:N `gastos_establecimiento`.
+- **Fidelidad y Comisiones:** `reglas_fidelidad` 1:N `cupones` 1:1 `canjes_cupon`; `empleados` 1:1 `reglas_comision_empleado`; `detalle_ordenes_venta` 1:N `comisiones_generadas`; `liquidaciones_comision` 1:N `comisiones_generadas`.
 - **Social, Notificaciones y Escala:** `publicaciones` 1:N `reacciones_publicacion` y `comentarios_publicacion`; `clientes` N:M `establecimientos` vía `seguidores_establecimiento`; `notificaciones`, `auditoria_logs`, `eventos_outbox`, `claves_idempotencia`.
 
 ---
 
-## Entregable 3: Diccionario de Datos Resumido (51 Tablas en `public`)
+## Entregable 3: Diccionario de Datos Resumido (58 Tablas Operativas en `public`)
 
 > [!NOTE]
 > La definición exacta de columnas, `CHECK`, índices parciales, `EXCLUDE USING gist`, triggers `SECURITY DEFINER` y políticas RLS reside en [00-schema.sql](file:///c:/Users/PROFE-JP/Desktop/PROYECTO/aaproyect-pe/sql/00-schema.sql).
@@ -58,6 +59,8 @@
 | Tabla | Descripción | PK | FKs Principales | Restricciones Clave |
 |---|---|---|---|---|
 | `clientes` | Perfil global del cliente | `id` (`UUID`) | `usuario_id`, `ciudad_defecto_id` | `UNIQUE(usuario_id)` |
+| `clientes_favoritos` | Barberías y barberos favoritos | `id` (`UUID`) | `cliente_id`, `establecimiento_id`, `empleado_id` | `UNIQUE` parcial por sucursal/empleado |
+| `dispositivos_usuario` | Tokens Push (FCM/APNs) | `id` (`UUID`) | `usuario_id` | `UNIQUE(token_push)` |
 | `citas_programadas` | Reservas futuras | `id` (`UUID`) | `negocio_id`, `establecimiento_id`, `empleado_id`, `cliente_id` | `EXCLUDE USING gist` sin solapamientos |
 | `tickets_cola` | Cola en vivo por empleado | `id` (`UUID`) | `negocio_id`, `establecimiento_id`, `empleado_id`, `cliente_id`, `cita_id`, `ticket_origen_id` | `uq_posicion_cola_activa`, triggers historial/fidelidad/outbox |
 | `ticket_servicios` | Snapshot servicios del ticket | `id` (`UUID`) | `negocio_id`, `ticket_id`, `servicio_id` | `precio_unitario >= 0` |
@@ -69,14 +72,19 @@
 |---|---|---|---|---|
 | `categorias_producto` | Categorías de venta | `id` (`UUID`) | `negocio_id` | - |
 | `productos` | Catálogo con costo/venta | `id` (`UUID`) | `negocio_id`, `categoria_id` | `UNIQUE(negocio_id, sku)` parcial, trigger cuota plan |
+| `proveedores` | Proveedores de insumos | `id` (`UUID`) | `negocio_id` | `ruc_nit` |
 | `inventario_establecimiento` | Stock por sucursal | `id` (`UUID`) | `negocio_id`, `establecimiento_id`, `producto_id` | `stock_actual >= 0`, `UNIQUE(establecimiento_id, producto_id)` |
-| `movimientos_inventario` | Kárdex de inventario | `id` (`UUID`) | `negocio_id`, `establecimiento_id`, `producto_id`, `usuario_id` | Registrado automáticamente en ventas |
+| `compras_stock` | Compras/facturas a proveedores | `id` (`UUID`) | `negocio_id`, `establecimiento_id`, `proveedor_id`, `usuario_id` | Control de abastecimiento |
+| `detalle_compras_stock` | Ítems de compra de stock | `id` (`UUID`) | `negocio_id`, `compra_id`, `producto_id` | Trigger `trg_incrementar_inventario_compra` |
+| `movimientos_inventario` | Kárdex de inventario | `id` (`UUID`) | `negocio_id`, `establecimiento_id`, `producto_id`, `usuario_id` | Registrado automáticamente en ventas y compras |
 | `turnos_caja` | Apertura y cierre de caja | `id` (`UUID`) | `negocio_id`, `establecimiento_id`, `usuario_cajero_id` | Control de diferencia |
 | `ordenes_venta` | Boletas/ventas POS | `id` (`UUID`) | `negocio_id`, `establecimiento_id`, `turno_caja_id`, `ticket_id`, `cliente_id`, `cupon_id` | `subtotal` y `ganancia_bruta` sincronizados por trigger |
 | `detalle_ordenes_venta` | Ítems (servicio o producto) | `id` (`UUID`) | `negocio_id`, `orden_id`, `servicio_id`, `producto_id`, `empleado_id` | `ganancia_linea` generada; descuenta stock |
-| `pagos_clientes` | Historial y métodos de pago | `id` (`UUID`) | `negocio_id`, `establecimiento_id`, `orden_id`, `cliente_id` | `tipo_pago_cliente` (`YAPE`, `PLIN`, `EFECTIVO`, etc.) |
+| `pagos_clientes` | Historial y métodos de pago | `id` (`UUID`) | `negocio_id`, `establecimiento_id`, `orden_id`, `cliente_id` | `tipo_pago_cliente` (`QR_SIMPLE`, `TIGO_MONEY`, `EFECTIVO`, etc.) |
+| `gastos_establecimiento` | Egresos operativos y adelantos | `id` (`UUID`) | `negocio_id`, `establecimiento_id`, `turno_caja_id`, `usuario_id` | Afecta arqueo de caja |
 | `reglas_comision_empleado` | % servicio y producto | `id` (`UUID`) | `negocio_id`, `empleado_id` | `UNIQUE(empleado_id)` |
-| `comisiones_generadas` | Comisiones devengadas | `id` (`UUID`) | `negocio_id`, `empleado_id`, `detalle_orden_id` | `monto_comision >= 0` |
+| `comisiones_generadas` | Comisiones devengadas | `id` (`UUID`) | `negocio_id`, `empleado_id`, `detalle_orden_id`, `liquidacion_id` | `monto_comision >= 0` |
+| `liquidaciones_comision` | Recibos de pago de comisiones | `id` (`UUID`) | `negocio_id`, `empleado_id`, `usuario_pagador_id` | Agrupa comisiones pagadas por período |
 | `reglas_fidelidad` | Reglas globales/por negocio | `id` (`UUID`) | `negocio_id` (NULL = global) | Default 15 cortes = 100% gratis |
 | `cupones` | Cupones emitidos | `id` (`UUID`) | `regla_id`, `negocio_id`, `cliente_id` | `UNIQUE(codigo)` |
 | `canjes_cupon` | Redención y reembolso SaaS | `id` (`UUID`) | `cupon_id`, `negocio_id`, `establecimiento_id`, `orden_id` | `UNIQUE(cupon_id)`, lock `FOR UPDATE` |

@@ -22,6 +22,9 @@ erDiagram
     suscripciones_negocio ||--o{ pagos_saas : "factura"
 
     usuarios ||--|| clientes : "perfil_global"
+    usuarios ||--o{ dispositivos_usuario : "tokens_push"
+    clientes ||--o{ clientes_favoritos : "guarda"
+    establecimientos ||--o{ clientes_favoritos : "favorito"
     negocios ||--o{ auditoria_logs : "registra"
 ```
 
@@ -44,13 +47,17 @@ erDiagram
     categorias_producto ||--o{ productos : "agrupa"
     productos ||--o{ inventario_establecimiento : "stock"
     productos ||--o{ movimientos_inventario : "kardex"
+    proveedores ||--o{ compras_stock : "abastece"
+    compras_stock ||--|{ detalle_compras_stock : "detalla"
 
     establecimientos ||--o{ turnos_caja : "abre"
+    establecimientos ||--o{ gastos_establecimiento : "registra_egresos"
     turnos_caja ||--o{ ordenes_venta : "registra"
     ordenes_venta ||--|{ detalle_ordenes_venta : "detalla"
     ordenes_venta ||--|{ pagos_clientes : "cobra"
     empleados ||--o| reglas_comision_empleado : "configura"
     detalle_ordenes_venta ||--o{ comisiones_generadas : "genera"
+    liquidaciones_comision ||--o{ comisiones_generadas : "liquida"
 ```
 
 ## Vista 3: Colas, Fidelidad (15 Cortes), Social (Tipo TikTok) y Reputación
