@@ -10,7 +10,7 @@ import { PrismaService } from '../prisma/prisma.service';
 
 interface RequestWithTenant {
   headers: Record<string, string | string[] | undefined>;
-  user?: { sub?: string; es_admin_global?: boolean };
+  user?: { sub?: string; es_admin_global?: boolean; tipo?: string };
   negocioId?: string;
   rolCodigo?: string;
 }
@@ -27,7 +27,7 @@ export class TenantGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
     private readonly prisma: PrismaService,
-  ) {}
+  ) { }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
@@ -50,6 +50,7 @@ export class TenantGuard implements CanActivate {
 
     const userId = req.user?.sub;
     const esAdmin = req.user?.es_admin_global ?? false;
+    const tipoUsuario = req.user?.tipo;
 
     if (!esAdmin && userId) {
       const miembro = await this.prisma.miembros_negocio.findFirst({
@@ -61,11 +62,15 @@ export class TenantGuard implements CanActivate {
         include: { roles: true },
       });
 
-      if (!miembro) {
+      if (miembro) {
+        req.rolCodigo = miembro.roles?.codigo ?? undefined;
+      } else if (tipoUsuario === 'CLIENTE') {
+        // Los clientes no pertenecen a miembros_negocio; operan con rol CLIENTE
+        // y RolesGuard bloqueará rutas exclusivas de staff.
+        req.rolCodigo = 'CLIENTE';
+      } else {
         throw new ForbiddenException('No eres miembro activo de este negocio');
       }
-
-      req.rolCodigo = miembro.roles?.codigo ?? undefined;
     }
 
     req.negocioId = negocioId;
