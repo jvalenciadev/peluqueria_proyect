@@ -1,0 +1,81 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Query,
+  ParseIntPipe,
+  DefaultValuePipe,
+} from '@nestjs/common';
+import { SocialService } from './social.service';
+import {
+  CrearPublicacionDto,
+  CrearComentarioDto,
+  CrearCalificacionDto,
+} from './dto/social.dto';
+import { Public } from '../common/decorators/public.decorator';
+import { CurrentUser } from '../common/decorators/current-user.decorator';
+import { NegocioId } from '../common/decorators/negocio-id.decorator';
+import { Roles } from '../common/decorators/roles.decorator';
+import { ParseUuidPipe } from '../common/pipes/parse-uuid.pipe';
+import type { AuthenticatedRequestUser } from '../common/types/jwt-payload.interface';
+
+@Controller('social')
+export class SocialController {
+  constructor(private readonly socialService: SocialService) {}
+
+  @Public()
+  @Get('feed')
+  async feed(
+    @Query('establecimiento_id') establecimientoId?: string,
+    @Query('pagina', new DefaultValuePipe(1), ParseIntPipe) pagina = 1,
+    @Query('limite', new DefaultValuePipe(20), ParseIntPipe) limite = 20,
+  ) {
+    return this.socialService.feedPublico(
+      establecimientoId,
+      pagina,
+      Math.min(limite, 50),
+    );
+  }
+
+  @Post('publicaciones')
+  @Roles('DUENO', 'ADMIN', 'ENCARGADO_SUCURSAL', 'EMPLEADO')
+  async crearPublicacion(
+    @NegocioId() negocioId: string,
+    @Body() dto: CrearPublicacionDto,
+  ) {
+    return this.socialService.crearPublicacion(negocioId, dto);
+  }
+
+  @Post('publicaciones/:id/like')
+  async toggleLike(
+    @Param('id', ParseUuidPipe) id: string,
+    @CurrentUser() usuario: AuthenticatedRequestUser,
+  ) {
+    return this.socialService.toggleLike(id, usuario.sub);
+  }
+
+  @Post('publicaciones/:id/comentarios')
+  async comentar(
+    @Param('id', ParseUuidPipe) id: string,
+    @CurrentUser() usuario: AuthenticatedRequestUser,
+    @Body() dto: CrearComentarioDto,
+  ) {
+    return this.socialService.comentar(id, usuario.sub, dto);
+  }
+
+  @Post('calificaciones')
+  async calificar(
+    @CurrentUser() usuario: AuthenticatedRequestUser,
+    @Body() dto: CrearCalificacionDto,
+  ) {
+    return this.socialService.crearCalificacion(usuario.sub, dto);
+  }
+
+  @Public()
+  @Get('establecimientos/:id/calificaciones')
+  async calificaciones(@Param('id', ParseUuidPipe) establecimientoId: string) {
+    return this.socialService.listarCalificacionesEstablecimiento(establecimientoId);
+  }
+}

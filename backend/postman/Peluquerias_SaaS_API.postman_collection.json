@@ -140,6 +140,21 @@
       "key": "notificacion_id",
       "value": "f0000000-0000-0000-0000-000000000001",
       "type": "string"
+    },
+    {
+      "key": "cliente_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "publicacion_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "plan_id",
+      "value": "",
+      "type": "string"
     }
   ],
   "auth": {
@@ -3142,6 +3157,880 @@
                 "v1",
                 "notificaciones",
                 "leer-todas"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👤 Clientes",
+      "item": [
+        {
+          "name": "Mi perfil cliente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/clientes/perfil",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clientes",
+                "perfil"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Actualizar mi perfil cliente",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/clientes/perfil",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clientes",
+                "perfil"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idioma_preferido\": \"es-BO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Mis favoritos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/clientes/favoritos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clientes",
+                "favoritos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Agregar favorito",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/clientes/favoritos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clientes",
+                "favoritos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"establecimiento_id\": \"{{establecimiento_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Listar clientes del negocio (Staff)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clientes"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "💰 Comisiones",
+      "item": [
+        {
+          "name": "Ver regla comisión empleado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/comisiones/reglas/{{empleado_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "comisiones",
+                "reglas",
+                "{{empleado_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Configurar regla comisión",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/comisiones/reglas/{{empleado_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "comisiones",
+                "reglas",
+                "{{empleado_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"porcentaje_servicio\": \"50.00\",\n  \"porcentaje_producto\": \"10.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Listar comisiones generadas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/comisiones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "comisiones"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar liquidaciones",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/comisiones/liquidaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "comisiones",
+                "liquidaciones"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🎁 Fidelidad",
+      "item": [
+        {
+          "name": "Listar reglas de fidelidad",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/fidelidad/reglas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "fidelidad",
+                "reglas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear regla de fidelidad",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/fidelidad/reglas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "fidelidad",
+                "reglas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"10mo corte gratis\",\n  \"servicios_requeridos\": 10,\n  \"porcentaje_descuento\": \"100.00\",\n  \"dias_vigencia\": 60\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Mis cupones (Cliente)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/fidelidad/mis-cupones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "fidelidad",
+                "mis-cupones"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📸 Social & Reseñas",
+      "item": [
+        {
+          "name": "Feed público",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/social/feed",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "social",
+                "feed"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear publicación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/social/publicaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "social",
+                "publicaciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"establecimiento_id\": \"{{establecimiento_id}}\",\n  \"empleado_id\": \"{{empleado_id}}\",\n  \"tipo_media\": \"IMAGEN\",\n  \"url_media\": \"https://placehold.co/600x800/png\",\n  \"descripcion\": \"Low fade clásico en Royal Cut\",\n  \"etiquetas\": [\n    \"fade\",\n    \"barberia\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json(); if (r?.datos?.id) pm.collectionVariables.set(\"publicacion_id\", r.datos.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dar / Quitar Like",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/social/publicaciones/{{publicacion_id}}/like",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "social",
+                "publicaciones",
+                "{{publicacion_id}}",
+                "like"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Comentar publicación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/social/publicaciones/{{publicacion_id}}/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "social",
+                "publicaciones",
+                "{{publicacion_id}}",
+                "comentarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contenido\": \"Excelente corte!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ver reseñas del establecimiento",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/social/establecimientos/{{establecimiento_id}}/calificaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "social",
+                "establecimientos",
+                "{{establecimiento_id}}",
+                "calificaciones"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📊 Reportes",
+      "item": [
+        {
+          "name": "Resumen de ingresos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reportes/ingresos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reportes",
+                "ingresos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ocupación por barbero",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reportes/ocupacion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reportes",
+                "ocupacion"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Productos con stock bajo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reportes/stock-bajo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reportes",
+                "stock-bajo"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📦 Suscripciones",
+      "item": [
+        {
+          "name": "Listar planes públicos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/suscripciones/planes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "suscripciones",
+                "planes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ver suscripción actual",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/suscripciones/actual",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "suscripciones",
+                "actual"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ver historial de pagos SaaS",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/suscripciones/pagos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "suscripciones",
+                "pagos"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🛡️ Superadmin & Auditoría",
+      "item": [
+        {
+          "name": "Métricas globales SaaS",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/superadmin/metricas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "metricas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar todos los negocios",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/superadmin/negocios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "negocios"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cambiar estado negocio",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/superadmin/negocios/{{negocio_id}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "negocios",
+                "{{negocio_id}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"ACTIVO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Listar logs de auditoría",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auditoria",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auditoria"
               ]
             }
           }
