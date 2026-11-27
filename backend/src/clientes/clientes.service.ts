@@ -108,6 +108,85 @@ export class ClientesService {
     });
   }
 
+  async historialAtenciones(usuarioId: string, pagina = 1, limite = 20) {
+    const cliente = await this.prisma.clientes.findUnique({
+      where: { usuario_id: usuarioId },
+      select: { id: true },
+    });
+    if (!cliente) throw new NotFoundException('Perfil de cliente no encontrado');
+
+    const skip = (pagina - 1) * limite;
+    const [datos, total] = await Promise.all([
+      this.prisma.tickets_cola.findMany({
+        where: { cliente_id: cliente.id },
+        orderBy: { creado_en: 'desc' },
+        skip,
+        take: limite,
+        include: {
+          establecimientos: { select: { id: true, nombre: true } },
+          empleados: { select: { id: true, nombre_publico: true } },
+          ticket_servicios: {
+            include: { servicios: { select: { id: true, nombre: true } } },
+          },
+        },
+      }),
+      this.prisma.tickets_cola.count({ where: { cliente_id: cliente.id } }),
+    ]);
+    return { datos, total, pagina, limite };
+  }
+
+  async obtenerClientePorId(negocioId: string, clienteId: string) {
+    const [orden, ticket, cita] = await Promise.all([
+      this.prisma.ordenes_venta.findFirst({
+        where: { negocio_id: negocioId, cliente_id: clienteId },
+        select: { id: true },
+      }),
+      this.prisma.tickets_cola.findFirst({
+        where: { negocio_id: negocioId, cliente_id: clienteId },
+        select: { id: true },
+      }),
+      this.prisma.citas_programadas.findFirst({
+        where: { negocio_id: negocioId, cliente_id: clienteId },
+        select: { id: true },
+      }),
+    ]);
+    if (!orden && !ticket && !cita) {
+      throw new NotFoundException('Cliente no encontrado en este negocio');
+    }
+
+    const cliente = await this.prisma.clientes.findUnique({
+      where: { id: clienteId },
+      include: {
+        usuarios: {
+          select: { id: true, nombre_completo: true, correo: true, telefono: true },
+        },
+        ordenes_venta: {
+          where: { negocio_id: negocioId },
+          orderBy: { creado_en: 'desc' },
+          take: 10,
+        },
+      },
+    });
+    if (!cliente) throw new NotFoundException('Cliente no encontrado');
+    return cliente;
+  }
+
+  async listarMisCupones(usuarioId: string) {
+    const cliente = await this.prisma.clientes.findUnique({
+      where: { usuario_id: usuarioId },
+      select: { id: true },
+    });
+    if (!cliente) throw new NotFoundException('Perfil de cliente no encontrado');
+
+    return this.prisma.cupones.findMany({
+      where: { cliente_id: cliente.id },
+      orderBy: { emitido_en: 'desc' },
+      include: {
+        negocios: { select: { id: true, nombre: true } },
+      },
+    });
+  }
+
   async listarClientesNegocio(negocioId: string, pagina: number, limite: number) {
     const skip = (pagina - 1) * limite;
     return this.prisma.withRls(async (tx) => {

@@ -51,6 +51,16 @@ export class ColasController {
     return this.colasService.obtenerTicket(negocioId, id);
   }
 
+  /** GET /api/v1/colas/tickets/:id/posicion */
+  @Permisos('cola.ver')
+  @Get('tickets/:id/posicion')
+  obtenerPosicionTicket(
+    @NegocioId() negocioId: string,
+    @Param('id', ParseUuidPipe) id: string,
+  ) {
+    return this.colasService.obtenerPosicionTicket(negocioId, id);
+  }
+
   /** POST /api/v1/colas/tickets (protegido con IdempotencyMiddleware) */
   @UseGuards(SuscripcionGuard)
   @Throttle({ default: { limit: 15, ttl: 60_000 } })
@@ -139,7 +149,7 @@ export class ColasController {
 
   /** PATCH /api/v1/colas/tickets/:id/cancelar */
   @UseGuards(SuscripcionGuard)
-  @Permisos('cola.operar')
+  @Permisos('cola.ver')
   @Patch('tickets/:id/cancelar')
   cancelar(
     @NegocioId() negocioId: string,

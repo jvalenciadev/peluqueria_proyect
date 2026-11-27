@@ -1,6 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { estado_negocio, estado_suscripcion } from '@prisma/client';
 import { PrismaService } from '../common/prisma/prisma.service';
+import {
+  CrearPaisDto,
+  ActualizarPaisDto,
+  CrearDepartamentoDto,
+  ActualizarDepartamentoDto,
+  CrearCiudadDto,
+  ActualizarCiudadDto,
+} from './dto/geo-superadmin.dto';
 
 @Injectable()
 export class SuperadminService {
@@ -75,5 +83,75 @@ export class SuperadminService {
       total_ordenes_plataforma: ordenes._count.id,
       volumen_transaccionado: ordenes._sum.total_cobrado ?? 0,
     };
+  }
+
+  async crearPais(dto: CrearPaisDto) {
+    return this.prisma.paises.create({
+      data: {
+        codigo_iso: dto.codigo_iso.toUpperCase(),
+        nombre: dto.nombre,
+        codigo_telefono: dto.codigo_telefono,
+        moneda_defecto: dto.moneda_defecto.toUpperCase(),
+      },
+    });
+  }
+
+  async actualizarPais(id: string, dto: ActualizarPaisDto) {
+    const existe = await this.prisma.paises.findUnique({ where: { id }, select: { id: true } });
+    if (!existe) throw new NotFoundException('País no encontrado');
+    return this.prisma.paises.update({
+      where: { id },
+      data: {
+        ...(dto.nombre !== undefined ? { nombre: dto.nombre } : {}),
+        ...(dto.codigo_telefono !== undefined ? { codigo_telefono: dto.codigo_telefono } : {}),
+        ...(dto.moneda_defecto !== undefined ? { moneda_defecto: dto.moneda_defecto.toUpperCase() } : {}),
+        actualizado_en: new Date(),
+      },
+    });
+  }
+
+  async crearDepartamento(dto: CrearDepartamentoDto) {
+    const pais = await this.prisma.paises.findUnique({ where: { id: dto.pais_id }, select: { id: true } });
+    if (!pais) throw new NotFoundException('País no encontrado');
+    return this.prisma.departamentos.create({
+      data: {
+        pais_id: dto.pais_id,
+        nombre: dto.nombre,
+        codigo: dto.codigo ?? null,
+      },
+    });
+  }
+
+  async actualizarDepartamento(id: string, dto: ActualizarDepartamentoDto) {
+    const existe = await this.prisma.departamentos.findUnique({ where: { id }, select: { id: true } });
+    if (!existe) throw new NotFoundException('Departamento no encontrado');
+    return this.prisma.departamentos.update({
+      where: { id },
+      data: {
+        ...(dto.nombre !== undefined ? { nombre: dto.nombre } : {}),
+        ...(dto.codigo !== undefined ? { codigo: dto.codigo } : {}),
+        actualizado_en: new Date(),
+      },
+    });
+  }
+
+  async crearCiudad(dto: CrearCiudadDto) {
+    const dep = await this.prisma.departamentos.findUnique({ where: { id: dto.departamento_id }, select: { id: true } });
+    if (!dep) throw new NotFoundException('Departamento no encontrado');
+    return this.prisma.ciudades.create({
+      data: {
+        departamento_id: dto.departamento_id,
+        nombre: dto.nombre,
+      },
+    });
+  }
+
+  async actualizarCiudad(id: string, dto: ActualizarCiudadDto) {
+    const existe = await this.prisma.ciudades.findUnique({ where: { id }, select: { id: true } });
+    if (!existe) throw new NotFoundException('Ciudad no encontrada');
+    return this.prisma.ciudades.update({
+      where: { id },
+      data: { nombre: dto.nombre, actualizado_en: new Date() },
+    });
   }
 }

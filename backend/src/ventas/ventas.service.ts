@@ -6,6 +6,7 @@ import {
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { CrearOrdenVentaDto, TipoItemVenta } from './dto/crear-orden-venta.dto';
+import { RegistrarPagoOrdenDto } from './dto/pago-orden.dto';
 
 @Injectable()
 export class VentasService {
@@ -209,6 +210,58 @@ export class VentasService {
         throw new NotFoundException('Orden de venta no encontrada');
       }
       return orden;
+    });
+  }
+
+  async registrarPagoOrden(
+    negocioId: string,
+    ordenId: string,
+    dto: RegistrarPagoOrdenDto,
+  ) {
+    return this.prisma.withRls(async (tx) => {
+      const orden = await tx.ordenes_venta.findFirst({
+        where: { id: ordenId, negocio_id: negocioId },
+        select: {
+          id: true,
+          establecimiento_id: true,
+          cliente_id: true,
+          total_cobrado: true,
+        },
+      });
+      if (!orden) {
+        throw new NotFoundException('Orden de venta no encontrada');
+      }
+
+      return tx.pagos_clientes.create({
+        data: {
+          negocio_id: negocioId,
+          establecimiento_id: orden.establecimiento_id,
+          orden_id: orden.id,
+          cliente_id: orden.cliente_id,
+          tipo_pago: dto.tipo_pago,
+          monto: new Prisma.Decimal(dto.monto),
+          moneda: dto.moneda ?? 'BOB',
+          referencia_externa: dto.referencia_externa ?? null,
+          estado_pago: 'EXITOSO',
+        },
+      });
+    });
+  }
+
+  async listarPagosOrden(negocioId: string, ordenId: string) {
+    return this.prisma.withRls(async (tx) => {
+      const orden = await tx.ordenes_venta.findFirst({
+        where: { id: ordenId, negocio_id: negocioId },
+        select: { id: true },
+      });
+      if (!orden) {
+        throw new NotFoundException('Orden de venta no encontrada');
+      }
+
+      return tx.pagos_clientes.findMany({
+        where: { orden_id: ordenId, negocio_id: negocioId },
+        orderBy: { pagado_en: 'desc' },
+      });
     });
   }
 }

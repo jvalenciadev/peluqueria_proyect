@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   Patch,
+  Put,
   Post,
   Delete,
   Body,
@@ -32,12 +33,43 @@ export class ClientesController {
     return this.clientesService.obtenerPerfilPorUsuario(usuario.sub);
   }
 
+  @Get('me')
+  async me(@CurrentUser() usuario: AuthenticatedRequestUser) {
+    return this.clientesService.obtenerPerfilPorUsuario(usuario.sub);
+  }
+
   @Patch('perfil')
   async actualizarPerfil(
     @CurrentUser() usuario: AuthenticatedRequestUser,
     @Body() dto: ActualizarPerfilClienteDto,
   ) {
     return this.clientesService.actualizarPerfil(usuario.sub, dto);
+  }
+
+  @Put('me')
+  async actualizarMe(
+    @CurrentUser() usuario: AuthenticatedRequestUser,
+    @Body() dto: ActualizarPerfilClienteDto,
+  ) {
+    return this.clientesService.actualizarPerfil(usuario.sub, dto);
+  }
+
+  @Get('historial-atenciones')
+  async historialAtenciones(
+    @CurrentUser() usuario: AuthenticatedRequestUser,
+    @Query('pagina', new DefaultValuePipe(1), ParseIntPipe) pagina = 1,
+    @Query('limite', new DefaultValuePipe(20), ParseIntPipe) limite = 20,
+  ) {
+    return this.clientesService.historialAtenciones(
+      usuario.sub,
+      pagina,
+      Math.min(limite, 50),
+    );
+  }
+
+  @Get('me/cupones')
+  async misCupones(@CurrentUser() usuario: AuthenticatedRequestUser) {
+    return this.clientesService.listarMisCupones(usuario.sub);
   }
 
   @Get('favoritos')
@@ -74,5 +106,14 @@ export class ClientesController {
       pagina,
       Math.min(limite, 50),
     );
+  }
+
+  @Get(':id')
+  @Roles('DUENO', 'ADMIN', 'ENCARGADO_SUCURSAL', 'CAJERO')
+  async obtenerPorId(
+    @NegocioId() negocioId: string,
+    @Param('id', ParseUuidPipe) id: string,
+  ) {
+    return this.clientesService.obtenerClientePorId(negocioId, id);
   }
 }

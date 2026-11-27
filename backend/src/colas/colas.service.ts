@@ -75,6 +75,48 @@ export class ColasService {
     });
   }
 
+  async obtenerPosicionTicket(negocioId: string, ticketId: string) {
+    return this.prisma.withRls(async (tx) => {
+      const ticket = await tx.tickets_cola.findFirst({
+        where: { id: ticketId, negocio_id: negocioId },
+        select: {
+          id: true,
+          numero_ticket: true,
+          estado: true,
+          posicion_cola: true,
+          inicio_estimado_en: true,
+          empleado_id: true,
+          establecimiento_id: true,
+          fecha_cola: true,
+        },
+      });
+      if (!ticket) throw new NotFoundException('Ticket no encontrado');
+
+      const personasAdelante =
+        ticket.estado === 'ESPERANDO' && ticket.posicion_cola !== null
+          ? await tx.tickets_cola.count({
+              where: {
+                negocio_id: negocioId,
+                establecimiento_id: ticket.establecimiento_id,
+                empleado_id: ticket.empleado_id,
+                fecha_cola: ticket.fecha_cola,
+                estado: { in: ['ESPERANDO', 'LLAMADO', 'EN_ATENCION'] },
+                posicion_cola: { lt: ticket.posicion_cola },
+              },
+            })
+          : 0;
+
+      return {
+        ticket_id: ticket.id,
+        numero_ticket: ticket.numero_ticket,
+        estado: ticket.estado,
+        posicion_cola: ticket.posicion_cola,
+        personas_adelante: personasAdelante,
+        inicio_estimado_en: ticket.inicio_estimado_en,
+      };
+    });
+  }
+
   async crearTicket(negocioId: string, userId: string, dto: CrearTicketDto) {
     if (!dto.cliente_id && !dto.nombre_invitado) {
       throw new BadRequestException(

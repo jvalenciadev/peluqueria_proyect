@@ -18,6 +18,7 @@ export class SocialService {
     const skip = (pagina - 1) * limite;
     const where = {
       estado_moderacion: 'APROBADO' as const,
+      eliminado_en: null,
       ...(establecimientoId ? { establecimiento_id: establecimientoId } : {}),
     };
     const [datos, total] = await Promise.all([
@@ -175,6 +176,22 @@ export class SocialService {
       include: {
         empleados: { select: { id: true, nombre_publico: true } },
       },
+    });
+  }
+
+  async eliminarPublicacion(negocioId: string, publicacionId: string): Promise<void> {
+    await this.prisma.withRls(async (tx) => {
+      const pub = await tx.publicaciones.findFirst({
+        where: { id: publicacionId, negocio_id: negocioId, eliminado_en: null },
+        select: { id: true },
+      });
+      if (!pub) {
+        throw new NotFoundException('Publicación no encontrada');
+      }
+      await tx.publicaciones.update({
+        where: { id: publicacionId },
+        data: { eliminado_en: new Date(), actualizado_en: new Date() },
+      });
     });
   }
 }

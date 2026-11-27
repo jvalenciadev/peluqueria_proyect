@@ -41,6 +41,7 @@ import { ReportesModule } from './reportes/reportes.module';
 import { SuscripcionesModule } from './suscripciones/suscripciones.module';
 import { SuperadminModule } from './superadmin/superadmin.module';
 import { AuditoriaModule } from './auditoria/auditoria.module';
+import { UsuariosModule } from './usuarios/usuarios.module';
 
 // Guards globales
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
@@ -113,6 +114,7 @@ import { AppService } from './app.service';
     SuscripcionesModule,
     SuperadminModule,
     AuditoriaModule,
+    UsuariosModule,
   ],
   controllers: [AppController],
   providers: [

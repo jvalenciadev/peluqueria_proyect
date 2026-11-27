@@ -1,6 +1,8 @@
 import {
   Controller,
   Get,
+  Post,
+  Put,
   Patch,
   Param,
   Query,
@@ -10,6 +12,14 @@ import {
 } from '@nestjs/common';
 import { estado_negocio, estado_suscripcion } from '@prisma/client';
 import { SuperadminService } from './superadmin.service';
+import {
+  CrearPaisDto,
+  ActualizarPaisDto,
+  CrearDepartamentoDto,
+  ActualizarDepartamentoDto,
+  CrearCiudadDto,
+  ActualizarCiudadDto,
+} from './dto/geo-superadmin.dto';
 import { Roles } from '../common/decorators/roles.decorator';
 import { ParseUuidPipe } from '../common/pipes/parse-uuid.pipe';
 
@@ -45,5 +55,44 @@ export class SuperadminController {
     @Body('estado') estado: estado_suscripcion,
   ) {
     return this.svc.cambiarEstadoSuscripcion(id, estado);
+  }
+
+  @Post('geo/paises')
+  async crearPais(@Body() dto: CrearPaisDto) {
+    return this.svc.crearPais(dto);
+  }
+
+  @Put('geo/paises/:id')
+  async actualizarPais(
+    @Param('id', ParseUuidPipe) id: string,
+    @Body() dto: ActualizarPaisDto,
+  ) {
+    return this.svc.actualizarPais(id, dto);
+  }
+
+  @Post('geo/departamentos')
+  async crearDepartamento(@Body() dto: CrearDepartamentoDto) {
+    return this.svc.crearDepartamento(dto);
+  }
+
+  @Put('geo/departamentos/:id')
+  async actualizarDepartamento(
+    @Param('id', ParseUuidPipe) id: string,
+    @Body() dto: ActualizarDepartamentoDto,
+  ) {
+    return this.svc.actualizarDepartamento(id, dto);
+  }
+
+  @Post('geo/ciudades')
+  async crearCiudad(@Body() dto: CrearCiudadDto) {
+    return this.svc.crearCiudad(dto);
+  }
+
+  @Put('geo/ciudades/:id')
+  async actualizarCiudad(
+    @Param('id', ParseUuidPipe) id: string,
+    @Body() dto: ActualizarCiudadDto,
+  ) {
+    return this.svc.actualizarCiudad(id, dto);
   }
 }

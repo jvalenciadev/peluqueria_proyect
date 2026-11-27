@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { VentasService } from './ventas.service';
 import { CrearOrdenVentaDto } from './dto/crear-orden-venta.dto';
+import { RegistrarPagoOrdenDto } from './dto/pago-orden.dto';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { NegocioId } from '../common/decorators/negocio-id.decorator';
 import { Roles } from '../common/decorators/roles.decorator';
@@ -53,5 +54,23 @@ export class OrdenesController {
     @Param('id', ParseUuidPipe) id: string,
   ) {
     return this.ventasService.obtenerOrden(negocioId, id);
+  }
+
+  @Post(':id/pagos')
+  async registrarPago(
+    @NegocioId() negocioId: string,
+    @Param('id', ParseUuidPipe) id: string,
+    @Body() dto: RegistrarPagoOrdenDto,
+  ) {
+    return this.ventasService.registrarPagoOrden(negocioId, id, dto);
+  }
+
+  @Get(':id/pagos')
+  @Roles('DUENO', 'ADMIN', 'ENCARGADO_SUCURSAL', 'CAJERO', 'CONTADOR')
+  async listarPagos(
+    @NegocioId() negocioId: string,
+    @Param('id', ParseUuidPipe) id: string,
+  ) {
+    return this.ventasService.listarPagosOrden(negocioId, id);
   }
 }

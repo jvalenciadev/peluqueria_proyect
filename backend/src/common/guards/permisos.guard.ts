@@ -42,6 +42,26 @@ export class PermisosGuard implements CanActivate {
       throw new ForbiddenException('Contexto de negocio requerido');
     }
 
+    if (req.rolCodigo === 'CLIENTE') {
+      const permisosCliente = [
+        'servicio.ver',
+        'empleado.ver',
+        'cola.ver',
+        'cola.crear_presencial',
+        'cita.ver',
+        'cita.gestionar',
+      ];
+      const tienePermisoCliente = permisos.every((p) =>
+        permisosCliente.includes(p),
+      );
+      if (!tienePermisoCliente) {
+        throw new ForbiddenException(
+          `Permisos insuficientes. Requeridos: ${permisos.join(', ')}`,
+        );
+      }
+      return true;
+    }
+
     const cacheKey = `permisos:rol:${req.negocioId}:${req.rolCodigo}`;
     let permisosRol: string[] = [];
 

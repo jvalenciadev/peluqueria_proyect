@@ -155,6 +155,10 @@
       "key": "plan_id",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "departamento_id",
+      "value": ""
     }
   ],
   "auth": {
@@ -563,6 +567,99 @@
                 "auth",
                 "logout"
               ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👤 Usuarios & Perfil",
+      "item": [
+        {
+          "name": "Obtener mi perfil de usuario",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/usuarios/perfil",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios",
+                "perfil"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Actualizar mi perfil de usuario",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/usuarios/perfil",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios",
+                "perfil"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre_completo\": \"Juan Pérez Actualizado\",\n  \"telefono\": \"+59170001122\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Cambiar contraseña",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/usuarios/cambiar-clave",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios",
+                "cambiar-clave"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clave_actual\": \"Cliente2024!\",\n  \"clave_nueva\": \"Cliente2025!\"\n}"
             }
           }
         }
@@ -2003,6 +2100,36 @@
               }
             }
           }
+        },
+        {
+          "name": "Posición del ticket en cola",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/colas/tickets/{{ticket_id}}/posicion",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "colas",
+                "tickets",
+                "{{ticket_id}}",
+                "posicion"
+              ]
+            }
+          }
         }
       ]
     },
@@ -2508,6 +2635,74 @@
                 "ventas",
                 "ordenes",
                 "{{orden_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Registrar pago en orden de venta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/ventas/ordenes/{{orden_id}}/pagos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ventas",
+                "ordenes",
+                "{{orden_id}}",
+                "pagos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo_pago\": \"QR_SIMPLE\",\n  \"monto\": 50,\n  \"moneda\": \"BOB\",\n  \"referencia_externa\": \"QR-998877\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Listar pagos de una orden",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/ventas/ordenes/{{orden_id}}/pagos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ventas",
+                "ordenes",
+                "{{orden_id}}",
+                "pagos"
               ]
             }
           }
@@ -3160,6 +3355,42 @@
               ]
             }
           }
+        },
+        {
+          "name": "Enviar difusión masiva (Staff)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/notificaciones/difusion",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notificaciones",
+                "difusion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Promoción de fin de semana\",\n  \"mensaje\": \"20% de descuento en corte + barba este sábado.\",\n  \"canal\": \"EN_APP\"\n}"
+            }
+          }
         }
       ]
     },
@@ -3327,6 +3558,149 @@
                 "api",
                 "v1",
                 "clientes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mi perfil (alias /me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/clientes/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clientes",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Actualizar mi perfil (alias /me)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/clientes/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clientes",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idioma_preferido\": \"es\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Historial de atenciones del cliente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/clientes/historial-atenciones?pagina=1&limite=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clientes",
+                "historial-atenciones"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "1"
+                },
+                {
+                  "key": "limite",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mis cupones (alias /clientes/me/cupones)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/clientes/me/cupones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clientes",
+                "me",
+                "cupones"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detalle de cliente por ID (Staff)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/clientes/{{cliente_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clientes",
+                "{{cliente_id}}"
               ]
             }
           }
@@ -3746,6 +4120,72 @@
               ]
             }
           }
+        },
+        {
+          "name": "Solicitar URL firmada de subida media",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/social/publicaciones/subir-url",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "social",
+                "publicaciones",
+                "subir-url"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre_archivo\": \"corte-fade.jpg\",\n  \"content_type\": \"image/jpeg\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Eliminar publicación (soft-delete)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/social/publicaciones/{{publicacion_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "social",
+                "publicaciones",
+                "{{publicacion_id}}"
+              ]
+            }
+          }
         }
       ]
     },
@@ -4032,6 +4472,207 @@
                 "v1",
                 "auditoria"
               ]
+            }
+          }
+        },
+        {
+          "name": "Superadmin — Crear país",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/superadmin/geo/paises",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "geo",
+                "paises"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo_iso\": \"PE\",\n  \"nombre\": \"Perú\",\n  \"codigo_telefono\": \"+51\",\n  \"moneda_defecto\": \"PEN\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Superadmin — Actualizar país",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/superadmin/geo/paises/{{pais_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "geo",
+                "paises",
+                "{{pais_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Perú\",\n  \"codigo_telefono\": \"+51\",\n  \"moneda_defecto\": \"PEN\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Superadmin — Crear departamento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/superadmin/geo/departamentos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "geo",
+                "departamentos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pais_id\": \"{{pais_id}}\",\n  \"nombre\": \"Lima\",\n  \"codigo\": \"LIM\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Superadmin — Actualizar departamento",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/superadmin/geo/departamentos/{{departamento_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "geo",
+                "departamentos",
+                "{{departamento_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Lima Metropolitana\",\n  \"codigo\": \"LIM\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Superadmin — Crear ciudad",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/superadmin/geo/ciudades",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "geo",
+                "ciudades"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"departamento_id\": \"{{departamento_id}}\",\n  \"nombre\": \"Miraflores\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Superadmin — Actualizar ciudad",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/superadmin/geo/ciudades/{{ciudad_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "geo",
+                "ciudades",
+                "{{ciudad_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"San Isidro\"\n}"
             }
           }
         }

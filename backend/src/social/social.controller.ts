@@ -2,14 +2,18 @@ import {
   Controller,
   Get,
   Post,
+  Delete,
   Body,
   Param,
   Query,
   ParseIntPipe,
   DefaultValuePipe,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { SocialService } from './social.service';
+import { StorageService, SolicitarUrlSubidaDto } from './storage.service';
 import {
   CrearPublicacionDto,
   CrearComentarioDto,
@@ -24,7 +28,10 @@ import type { AuthenticatedRequestUser } from '../common/types/jwt-payload.inter
 
 @Controller('social')
 export class SocialController {
-  constructor(private readonly socialService: SocialService) {}
+  constructor(
+    private readonly socialService: SocialService,
+    private readonly storageService: StorageService,
+  ) {}
 
   @Public()
   @Throttle({ default: { limit: 40, ttl: 60_000 } })
@@ -81,5 +88,24 @@ export class SocialController {
   @Get('establecimientos/:id/calificaciones')
   async calificaciones(@Param('id', ParseUuidPipe) establecimientoId: string) {
     return this.socialService.listarCalificacionesEstablecimiento(establecimientoId);
+  }
+
+  @Post('publicaciones/subir-url')
+  @Roles('DUENO', 'ADMIN', 'ENCARGADO_SUCURSAL', 'EMPLEADO')
+  solicitarUrlSubida(
+    @NegocioId() negocioId: string,
+    @Body() dto: SolicitarUrlSubidaDto,
+  ) {
+    return this.storageService.generarPresignedUrl(negocioId, dto);
+  }
+
+  @Delete('publicaciones/:id')
+  @Roles('DUENO', 'ADMIN', 'ENCARGADO_SUCURSAL', 'EMPLEADO')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async eliminarPublicacion(
+    @NegocioId() negocioId: string,
+    @Param('id', ParseUuidPipe) id: string,
+  ): Promise<void> {
+    await this.socialService.eliminarPublicacion(negocioId, id);
   }
 }
