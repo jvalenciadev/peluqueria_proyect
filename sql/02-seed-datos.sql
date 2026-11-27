@@ -147,7 +147,7 @@ VALUES
         'a0000000-0000-0000-0000-000000000001',
         '576f173c-4c01-44b6-a447-e93560ba8e1d',
         'COMPRA_CONFIRMADA',
-        'EMAIL',
+        'CORREO',
         'dueno1@negocio.pe',
         'Compra de stock confirmada',
         'Ingreso de mercadería registrado en Sucursal Central.',
