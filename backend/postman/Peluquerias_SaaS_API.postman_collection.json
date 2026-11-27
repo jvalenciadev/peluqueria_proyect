@@ -582,13 +582,13 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{access_token}}"
+                "value": "Bearer {{token_acceso}}"
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/v1/usuarios/perfil",
+              "raw": "{{baseUrl}}/api/v1/usuarios/perfil",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -606,7 +606,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{access_token}}"
+                "value": "Bearer {{token_acceso}}"
               },
               {
                 "key": "Content-Type",
@@ -614,9 +614,9 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/v1/usuarios/perfil",
+              "raw": "{{baseUrl}}/api/v1/usuarios/perfil",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -638,7 +638,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{access_token}}"
+                "value": "Bearer {{token_acceso}}"
               },
               {
                 "key": "Content-Type",
@@ -646,9 +646,9 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/v1/usuarios/cambiar-clave",
+              "raw": "{{baseUrl}}/api/v1/usuarios/cambiar-clave",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -2108,7 +2108,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{access_token}}"
+                "value": "Bearer {{token_acceso}}"
               },
               {
                 "key": "X-Business-Id",
@@ -2116,9 +2116,9 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/v1/colas/tickets/{{ticket_id}}/posicion",
+              "raw": "{{baseUrl}}/api/v1/colas/tickets/{{ticket_id}}/posicion",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -2646,7 +2646,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{access_token}}"
+                "value": "Bearer {{token_acceso}}"
               },
               {
                 "key": "X-Business-Id",
@@ -2658,9 +2658,9 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/v1/ventas/ordenes/{{orden_id}}/pagos",
+              "raw": "{{baseUrl}}/api/v1/ventas/ordenes/{{orden_id}}/pagos",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -2684,7 +2684,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{access_token}}"
+                "value": "Bearer {{token_acceso}}"
               },
               {
                 "key": "X-Business-Id",
@@ -2692,9 +2692,9 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/v1/ventas/ordenes/{{orden_id}}/pagos",
+              "raw": "{{baseUrl}}/api/v1/ventas/ordenes/{{orden_id}}/pagos",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -3363,7 +3363,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{access_token}}"
+                "value": "Bearer {{token_acceso}}"
               },
               {
                 "key": "X-Business-Id",
@@ -3375,9 +3375,9 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/v1/notificaciones/difusion",
+              "raw": "{{baseUrl}}/api/v1/notificaciones/difusion",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -3569,13 +3569,13 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{access_token}}"
+                "value": "Bearer {{token_acceso}}"
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/v1/clientes/me",
+              "raw": "{{baseUrl}}/api/v1/clientes/me",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -3593,7 +3593,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{access_token}}"
+                "value": "Bearer {{token_acceso}}"
               },
               {
                 "key": "Content-Type",
@@ -3601,9 +3601,9 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/v1/clientes/me",
+              "raw": "{{baseUrl}}/api/v1/clientes/me",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -3625,13 +3625,13 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{access_token}}"
+                "value": "Bearer {{token_acceso}}"
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/v1/clientes/historial-atenciones?pagina=1&limite=20",
+              "raw": "{{baseUrl}}/api/v1/clientes/historial-atenciones?pagina=1&limite=20",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -3659,13 +3659,13 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{access_token}}"
+                "value": "Bearer {{token_acceso}}"
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/v1/clientes/me/cupones",
+              "raw": "{{baseUrl}}/api/v1/clientes/me/cupones",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -3684,7 +3684,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{access_token}}"
+                "value": "Bearer {{token_acceso}}"
               },
               {
                 "key": "X-Business-Id",
@@ -3692,9 +3692,9 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/v1/clientes/{{cliente_id}}",
+              "raw": "{{baseUrl}}/api/v1/clientes/{{cliente_id}}",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -4128,7 +4128,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{access_token}}"
+                "value": "Bearer {{token_acceso}}"
               },
               {
                 "key": "X-Business-Id",
@@ -4140,9 +4140,9 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/v1/social/publicaciones/subir-url",
+              "raw": "{{baseUrl}}/api/v1/social/publicaciones/subir-url",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -4165,7 +4165,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{access_token}}"
+                "value": "Bearer {{token_acceso}}"
               },
               {
                 "key": "X-Business-Id",
@@ -4173,9 +4173,9 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/v1/social/publicaciones/{{publicacion_id}}",
+              "raw": "{{baseUrl}}/api/v1/social/publicaciones/{{publicacion_id}}",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -4482,7 +4482,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{access_token}}"
+                "value": "Bearer {{token_acceso}}"
               },
               {
                 "key": "Content-Type",
@@ -4490,9 +4490,9 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/v1/superadmin/geo/paises",
+              "raw": "{{baseUrl}}/api/v1/superadmin/geo/paises",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -4515,7 +4515,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{access_token}}"
+                "value": "Bearer {{token_acceso}}"
               },
               {
                 "key": "Content-Type",
@@ -4523,9 +4523,9 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/v1/superadmin/geo/paises/{{pais_id}}",
+              "raw": "{{baseUrl}}/api/v1/superadmin/geo/paises/{{pais_id}}",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -4549,7 +4549,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{access_token}}"
+                "value": "Bearer {{token_acceso}}"
               },
               {
                 "key": "Content-Type",
@@ -4557,9 +4557,9 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/v1/superadmin/geo/departamentos",
+              "raw": "{{baseUrl}}/api/v1/superadmin/geo/departamentos",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -4582,7 +4582,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{access_token}}"
+                "value": "Bearer {{token_acceso}}"
               },
               {
                 "key": "Content-Type",
@@ -4590,9 +4590,9 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/v1/superadmin/geo/departamentos/{{departamento_id}}",
+              "raw": "{{baseUrl}}/api/v1/superadmin/geo/departamentos/{{departamento_id}}",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -4616,7 +4616,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{access_token}}"
+                "value": "Bearer {{token_acceso}}"
               },
               {
                 "key": "Content-Type",
@@ -4624,9 +4624,9 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/v1/superadmin/geo/ciudades",
+              "raw": "{{baseUrl}}/api/v1/superadmin/geo/ciudades",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -4649,7 +4649,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{access_token}}"
+                "value": "Bearer {{token_acceso}}"
               },
               {
                 "key": "Content-Type",
@@ -4657,9 +4657,9 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/v1/superadmin/geo/ciudades/{{ciudad_id}}",
+              "raw": "{{baseUrl}}/api/v1/superadmin/geo/ciudades/{{ciudad_id}}",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
