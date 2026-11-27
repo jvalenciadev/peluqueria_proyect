@@ -12,3 +12,13 @@ Thumbs.db
 # Environment
 .env
 .env.local
+.env.*.local
+**/.env
+**/.env.local
+
+# Node / NestJS Backend
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+backend/keys/*.pem

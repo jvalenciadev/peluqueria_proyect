@@ -1,0 +1,1405 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_DIRECT_URL")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model auditoria_logs {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id       String?  @db.Uuid
+  usuario_id       String?  @db.Uuid
+  accion           String   @db.VarChar(30)
+  tabla_afectada   String   @db.VarChar(80)
+  registro_id      String?  @db.Uuid
+  datos_anteriores Json?
+  datos_nuevos     Json?
+  ip_origen        String?  @db.Inet
+  creado_en        DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([tabla_afectada, creado_en(sort: Desc)], map: "idx_auditoria_tabla_fecha")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model ausencias_empleado {
+  id                 String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id         String            @db.Uuid
+  empleado_id        String            @db.Uuid
+  establecimiento_id String?           @db.Uuid
+  tipo_ausencia      tipo_ausencia
+  inicia_en          DateTime          @db.Timestamptz(6)
+  termina_en         DateTime          @db.Timestamptz(6)
+  notas              String?
+  esta_aprobado      Boolean           @default(true)
+  creado_en          DateTime          @default(now()) @db.Timestamptz(6)
+  actualizado_en     DateTime          @default(now()) @db.Timestamptz(6)
+  empleados          empleados         @relation(fields: [empleado_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  establecimientos   establecimientos? @relation(fields: [establecimiento_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  negocios           negocios          @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model calificaciones {
+  id                 String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id         String            @db.Uuid
+  establecimiento_id String            @db.Uuid
+  ticket_id          String            @unique @db.Uuid
+  cliente_id         String            @db.Uuid
+  empleado_id        String            @db.Uuid
+  puntuacion         Int               @db.SmallInt
+  comentario         String?
+  estado_moderacion  estado_moderacion @default(APROBADO)
+  moderado_en        DateTime?         @db.Timestamptz(6)
+  creado_en          DateTime          @default(now()) @db.Timestamptz(6)
+  actualizado_en     DateTime          @default(now()) @db.Timestamptz(6)
+  clientes           clientes          @relation(fields: [cliente_id], references: [id], onUpdate: NoAction)
+  empleados          empleados         @relation(fields: [empleado_id], references: [id], onUpdate: NoAction)
+  establecimientos   establecimientos  @relation(fields: [establecimiento_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  negocios           negocios          @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tickets_cola       tickets_cola      @relation(fields: [ticket_id], references: [id], onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model canjes_cupon {
+  id                      String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cupon_id                String           @unique @db.Uuid
+  negocio_id              String           @db.Uuid
+  establecimiento_id      String           @db.Uuid
+  orden_id                String           @db.Uuid
+  monto_descontado        Decimal          @db.Decimal(12, 2)
+  requiere_reembolso_saas Boolean          @default(false)
+  reembolsado_saas        Boolean          @default(false)
+  canjeado_en             DateTime         @default(now()) @db.Timestamptz(6)
+  cupones                 cupones          @relation(fields: [cupon_id], references: [id], onUpdate: NoAction)
+  establecimientos        establecimientos @relation(fields: [establecimiento_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  negocios                negocios         @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  ordenes_venta           ordenes_venta    @relation(fields: [orden_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model categorias_producto {
+  id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id     String      @db.Uuid
+  nombre         String      @db.VarChar(100)
+  descripcion    String?
+  orden          Int         @default(0)
+  esta_activo    Boolean     @default(true)
+  creado_en      DateTime    @default(now()) @db.Timestamptz(6)
+  actualizado_en DateTime    @default(now()) @db.Timestamptz(6)
+  eliminado_en   DateTime?   @db.Timestamptz(6)
+  negocios       negocios    @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  productos      productos[]
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model categorias_servicio {
+  id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id     String      @db.Uuid
+  nombre         String      @db.VarChar(100)
+  descripcion    String?
+  orden          Int         @default(0)
+  esta_activo    Boolean     @default(true)
+  creado_en      DateTime    @default(now()) @db.Timestamptz(6)
+  actualizado_en DateTime    @default(now()) @db.Timestamptz(6)
+  eliminado_en   DateTime?   @db.Timestamptz(6)
+  negocios       negocios    @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  servicios      servicios[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This table contains exclusion constraints and requires additional setup for migrations. Visit https://pris.ly/d/exclusion-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model citas_programadas {
+  id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id         String           @db.Uuid
+  establecimiento_id String           @db.Uuid
+  empleado_id        String           @db.Uuid
+  cliente_id         String?          @db.Uuid
+  nombre_invitado    String?          @db.VarChar(120)
+  telefono_invitado  String?          @db.VarChar(30)
+  inicio_programado  DateTime         @db.Timestamptz(6)
+  fin_programado     DateTime         @db.Timestamptz(6)
+  estado             estado_cita      @default(CONFIRMADA)
+  notas              String?
+  creado_en          DateTime         @default(now()) @db.Timestamptz(6)
+  actualizado_en     DateTime         @default(now()) @db.Timestamptz(6)
+  clientes           clientes?        @relation(fields: [cliente_id], references: [id], onUpdate: NoAction)
+  empleados          empleados        @relation(fields: [empleado_id], references: [id], onUpdate: NoAction)
+  establecimientos   establecimientos @relation(fields: [establecimiento_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  negocios           negocios         @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tickets_cola       tickets_cola[]
+
+  @@index([establecimiento_id, inicio_programado], map: "idx_citas_estab_fecha")
+}
+
+model ciudades {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  departamento_id  String             @db.Uuid
+  nombre           String             @db.VarChar(120)
+  creado_en        DateTime           @default(now()) @db.Timestamptz(6)
+  actualizado_en   DateTime           @default(now()) @db.Timestamptz(6)
+  departamentos    departamentos      @relation(fields: [departamento_id], references: [id], onUpdate: NoAction)
+  clientes         clientes[]
+  establecimientos establecimientos[]
+
+  @@unique([departamento_id, nombre])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model claves_idempotencia {
+  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id         String?   @db.Uuid
+  usuario_id         String?   @db.Uuid
+  clave_idempotencia String    @db.VarChar(120)
+  ruta_endpoint      String    @db.VarChar(150)
+  codigo_estado      Int       @db.SmallInt
+  respuesta_json     Json
+  creado_en          DateTime  @default(now()) @db.Timestamptz(6)
+  expira_en          DateTime  @default(dbgenerated("(now() + '24:00:00'::interval)")) @db.Timestamptz(6)
+  negocios           negocios? @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  usuarios           usuarios? @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([clave_idempotencia, ruta_endpoint])
+  @@index([expira_en], map: "idx_idempotencia_expiracion")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model clientes {
+  id                         String                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id                 String                       @unique @db.Uuid
+  idioma_preferido           String                       @default("es-BO") @db.VarChar(10)
+  ciudad_defecto_id          String?                      @db.Uuid
+  cantidad_inasistencias     Int                          @default(0)
+  creado_en                  DateTime                     @default(now()) @db.Timestamptz(6)
+  actualizado_en             DateTime                     @default(now()) @db.Timestamptz(6)
+  calificaciones             calificaciones[]
+  citas_programadas          citas_programadas[]
+  ciudades                   ciudades?                    @relation(fields: [ciudad_defecto_id], references: [id], onUpdate: NoAction)
+  usuarios                   usuarios                     @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  clientes_favoritos         clientes_favoritos[]
+  cupones                    cupones[]
+  ordenes_venta              ordenes_venta[]
+  pagos_clientes             pagos_clientes[]
+  seguidores_establecimiento seguidores_establecimiento[]
+  tickets_cola               tickets_cola[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model clientes_favoritos {
+  id                 String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cliente_id         String            @db.Uuid
+  establecimiento_id String?           @db.Uuid
+  empleado_id        String?           @db.Uuid
+  creado_en          DateTime          @default(now()) @db.Timestamptz(6)
+  clientes           clientes          @relation(fields: [cliente_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  empleados          empleados?        @relation(fields: [empleado_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  establecimientos   establecimientos? @relation(fields: [establecimiento_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([cliente_id, establecimiento_id, empleado_id])
+  @@index([cliente_id], map: "idx_favoritos_cliente")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model comentarios_publicacion {
+  id                            String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  publicacion_id                String                    @db.Uuid
+  usuario_id                    String                    @db.Uuid
+  comentario_padre_id           String?                   @db.Uuid
+  contenido                     String
+  estado_moderacion             estado_moderacion         @default(APROBADO)
+  creado_en                     DateTime                  @default(now()) @db.Timestamptz(6)
+  actualizado_en                DateTime                  @default(now()) @db.Timestamptz(6)
+  eliminado_en                  DateTime?                 @db.Timestamptz(6)
+  comentarios_publicacion       comentarios_publicacion?  @relation("comentarios_publicacionTocomentarios_publicacion", fields: [comentario_padre_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  other_comentarios_publicacion comentarios_publicacion[] @relation("comentarios_publicacionTocomentarios_publicacion")
+  publicaciones                 publicaciones             @relation(fields: [publicacion_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  usuarios                      usuarios                  @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model comisiones_generadas {
+  id                     String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id             String                  @db.Uuid
+  empleado_id            String                  @db.Uuid
+  detalle_orden_id       String                  @db.Uuid
+  monto_base             Decimal                 @db.Decimal(12, 2)
+  porcentaje             Decimal                 @db.Decimal(5, 2)
+  monto_comision         Decimal                 @db.Decimal(12, 2)
+  esta_pagada            Boolean                 @default(false)
+  liquidacion_id         String?                 @db.Uuid
+  creado_en              DateTime                @default(now()) @db.Timestamptz(6)
+  detalle_ordenes_venta  detalle_ordenes_venta   @relation(fields: [detalle_orden_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  empleados              empleados               @relation(fields: [empleado_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  negocios               negocios                @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  liquidaciones_comision liquidaciones_comision? @relation(fields: [liquidacion_id], references: [id], onUpdate: NoAction, map: "fk_comisiones_liquidacion")
+
+  @@index([empleado_id, esta_pagada], map: "idx_comisiones_empleado")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model compras_stock {
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id            String                  @db.Uuid
+  establecimiento_id    String                  @db.Uuid
+  proveedor_id          String?                 @db.Uuid
+  numero_factura        String?                 @db.VarChar(60)
+  total_compra          Decimal                 @db.Decimal(12, 2)
+  notas                 String?
+  creado_en             DateTime                @default(now()) @db.Timestamptz(6)
+  establecimientos      establecimientos        @relation(fields: [establecimiento_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  negocios              negocios                @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  proveedores           proveedores?            @relation(fields: [proveedor_id], references: [id], onUpdate: NoAction)
+  detalle_compras_stock detalle_compras_stock[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model cupones {
+  id                   String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  codigo               String            @unique @db.VarChar(40)
+  regla_id             String?           @db.Uuid
+  negocio_id           String?           @db.Uuid
+  cliente_id           String            @db.Uuid
+  financiado_por       financiador_cupon @default(PLATAFORMA_SAAS)
+  porcentaje_descuento Decimal           @default(100.00) @db.Decimal(5, 2)
+  estado               estado_cupon      @default(DISPONIBLE)
+  emitido_en           DateTime          @default(now()) @db.Timestamptz(6)
+  expira_en            DateTime          @db.Timestamptz(6)
+  canjeado_en          DateTime?         @db.Timestamptz(6)
+  canjes_cupon         canjes_cupon?
+  clientes             clientes          @relation(fields: [cliente_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  negocios             negocios?         @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  reglas_fidelidad     reglas_fidelidad? @relation(fields: [regla_id], references: [id], onUpdate: NoAction)
+  ordenes_venta        ordenes_venta[]
+}
+
+model departamentos {
+  id             String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pais_id        String     @db.Uuid
+  nombre         String     @db.VarChar(100)
+  codigo         String?    @db.VarChar(20)
+  creado_en      DateTime   @default(now()) @db.Timestamptz(6)
+  actualizado_en DateTime   @default(now()) @db.Timestamptz(6)
+  ciudades       ciudades[]
+  paises         paises     @relation(fields: [pais_id], references: [id], onUpdate: NoAction)
+
+  @@unique([pais_id, nombre])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model detalle_compras_stock {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id     String        @db.Uuid
+  compra_id      String        @db.Uuid
+  producto_id    String        @db.Uuid
+  cantidad       Int
+  costo_unitario Decimal       @db.Decimal(12, 2)
+  subtotal       Decimal       @db.Decimal(12, 2)
+  creado_en      DateTime      @default(now()) @db.Timestamptz(6)
+  compras_stock  compras_stock @relation(fields: [compra_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  negocios       negocios      @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  productos      productos     @relation(fields: [producto_id], references: [id], onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model detalle_ordenes_venta {
+  id                   String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id           String                 @db.Uuid
+  orden_id             String                 @db.Uuid
+  tipo_item            tipo_item_venta
+  servicio_id          String?                @db.Uuid
+  producto_id          String?                @db.Uuid
+  empleado_id          String?                @db.Uuid
+  cantidad             Int                    @default(1)
+  precio_unitario      Decimal                @db.Decimal(12, 2)
+  costo_unitario       Decimal                @default(0.00) @db.Decimal(12, 2)
+  subtotal_linea       Decimal                @db.Decimal(12, 2)
+  ganancia_linea       Decimal?               @default(dbgenerated("((precio_unitario - costo_unitario) * (cantidad)::numeric)")) @db.Decimal(12, 2)
+  comisiones_generadas comisiones_generadas[]
+  empleados            empleados?             @relation(fields: [empleado_id], references: [id], onUpdate: NoAction)
+  negocios             negocios               @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  ordenes_venta        ordenes_venta          @relation(fields: [orden_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  productos            productos?             @relation(fields: [producto_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  servicios            servicios?             @relation(fields: [servicio_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([orden_id], map: "idx_detalle_orden_orden")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model dispositivos_usuario {
+  id                 String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuario_id         String                 @db.Uuid
+  token_push         String                 @unique
+  plataforma         plataforma_dispositivo
+  modelo_dispositivo String?                @db.VarChar(100)
+  ultimo_uso_en      DateTime               @default(now()) @db.Timestamptz(6)
+  esta_activo        Boolean                @default(true)
+  creado_en          DateTime               @default(now()) @db.Timestamptz(6)
+  usuarios           usuarios               @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model empleado_establecimientos {
+  id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id         String           @db.Uuid
+  empleado_id        String           @db.Uuid
+  establecimiento_id String           @db.Uuid
+  esta_activo        Boolean          @default(true)
+  asignado_en        DateTime         @default(now()) @db.Timestamptz(6)
+  empleados          empleados        @relation(fields: [empleado_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  establecimientos   establecimientos @relation(fields: [establecimiento_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  negocios           negocios         @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([empleado_id, establecimiento_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model empleados {
+  id                             String                           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id                     String                           @db.Uuid
+  usuario_id                     String?                          @db.Uuid
+  nombres                        String                           @db.VarChar(100)
+  apellidos                      String                           @db.VarChar(100)
+  nombre_publico                 String                           @db.VarChar(120)
+  url_foto                       String?
+  especialidad                   String?                          @db.VarChar(150)
+  biografia                      String?
+  estado_laboral                 estado_laboral                   @default(ACTIVO)
+  fecha_contratacion             DateTime?                        @db.Date
+  disponible_para_cola           Boolean                          @default(true)
+  creado_en                      DateTime                         @default(now()) @db.Timestamptz(6)
+  actualizado_en                 DateTime                         @default(now()) @db.Timestamptz(6)
+  eliminado_en                   DateTime?                        @db.Timestamptz(6)
+  ausencias_empleado             ausencias_empleado[]
+  calificaciones                 calificaciones[]
+  citas_programadas              citas_programadas[]
+  clientes_favoritos             clientes_favoritos[]
+  comisiones_generadas           comisiones_generadas[]
+  detalle_ordenes_venta          detalle_ordenes_venta[]
+  empleado_establecimientos      empleado_establecimientos[]
+  negocios                       negocios                         @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  usuarios                       usuarios?                        @relation(fields: [usuario_id], references: [id], onUpdate: NoAction)
+  estadisticas_duracion_servicio estadisticas_duracion_servicio[]
+  horarios_empleado              horarios_empleado[]
+  liquidaciones_comision         liquidaciones_comision[]
+  publicaciones                  publicaciones[]
+  reglas_comision_empleado       reglas_comision_empleado?
+  seguidores_establecimiento     seguidores_establecimiento[]
+  servicios_empleado             servicios_empleado[]
+  tickets_cola                   tickets_cola[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model establecimientos {
+  id                             String                           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id                     String                           @db.Uuid
+  nombre                         String                           @db.VarChar(150)
+  slug                           String                           @db.VarChar(120)
+  descripcion                    String?
+  direccion                      String                           @db.VarChar(255)
+  ciudad_id                      String                           @db.Uuid
+  codigo_postal                  String?                          @db.VarChar(20)
+  ubicacion                      Unsupported("geography")
+  latitud                        Decimal                          @db.Decimal(9, 6)
+  longitud                       Decimal                          @db.Decimal(9, 6)
+  zona_horaria                   String                           @default("America/La_Paz") @db.VarChar(64)
+  telefono                       String                           @db.VarChar(30)
+  correo                         String?                          @db.VarChar(255)
+  esta_activo                    Boolean                          @default(true)
+  permite_multiples_servicios    Boolean                          @default(true)
+  asignacion_automatica_activa   Boolean                          @default(true)
+  ventana_cancelacion_min        Int                              @default(15)
+  calificacion_promedio          Decimal                          @default(0.00) @db.Decimal(3, 2)
+  cantidad_resenas               Int                              @default(0)
+  creado_en                      DateTime                         @default(now()) @db.Timestamptz(6)
+  actualizado_en                 DateTime                         @default(now()) @db.Timestamptz(6)
+  eliminado_en                   DateTime?                        @db.Timestamptz(6)
+  ausencias_empleado             ausencias_empleado[]
+  calificaciones                 calificaciones[]
+  canjes_cupon                   canjes_cupon[]
+  citas_programadas              citas_programadas[]
+  clientes_favoritos             clientes_favoritos[]
+  compras_stock                  compras_stock[]
+  empleado_establecimientos      empleado_establecimientos[]
+  ciudades                       ciudades                         @relation(fields: [ciudad_id], references: [id], onUpdate: NoAction)
+  negocios                       negocios                         @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  estadisticas_duracion_servicio estadisticas_duracion_servicio[]
+  feriados_establecimiento       feriados_establecimiento[]
+  fotos_establecimiento          fotos_establecimiento[]
+  gastos_establecimiento         gastos_establecimiento[]
+  horarios_empleado              horarios_empleado[]
+  inventario_establecimiento     inventario_establecimiento[]
+  liquidaciones_comision         liquidaciones_comision[]
+  miembros_negocio               miembros_negocio[]
+  movimientos_inventario         movimientos_inventario[]
+  ordenes_venta                  ordenes_venta[]
+  pagos_clientes                 pagos_clientes[]
+  publicaciones                  publicaciones[]
+  seguidores_establecimiento     seguidores_establecimiento[]
+  servicios_establecimiento      servicios_establecimiento[]
+  tickets_cola                   tickets_cola[]
+  turnos_caja                    turnos_caja[]
+
+  @@unique([negocio_id, slug])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model estadisticas_duracion_servicio {
+  id                       String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id               String           @db.Uuid
+  establecimiento_id       String           @db.Uuid
+  empleado_id              String           @db.Uuid
+  servicio_id              String           @db.Uuid
+  cantidad_muestras        Int              @default(0)
+  duracion_promedio_min    Decimal          @db.Decimal(6, 2)
+  ultima_duracion_real_min Int
+  actualizado_en           DateTime         @default(now()) @db.Timestamptz(6)
+  empleados                empleados        @relation(fields: [empleado_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  establecimientos         establecimientos @relation(fields: [establecimiento_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  negocios                 negocios         @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  servicios                servicios        @relation(fields: [servicio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([establecimiento_id, empleado_id, servicio_id], map: "estadisticas_duracion_servici_establecimiento_id_empleado_i_key")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model eventos_outbox {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  secuencia     BigInt        @default(autoincrement())
+  negocio_id    String?       @db.Uuid
+  agregado_tipo String        @db.VarChar(60)
+  agregado_id   String        @db.Uuid
+  canal_redis   String        @db.VarChar(150)
+  tipo_evento   String        @db.VarChar(80)
+  payload       Json
+  estado        estado_outbox @default(PENDIENTE)
+  reintentos    Int           @default(0)
+  ultimo_error  String?
+  creado_en     DateTime      @default(now()) @db.Timestamptz(6)
+  procesado_en  DateTime?     @db.Timestamptz(6)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model feriados_establecimiento {
+  id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id         String           @db.Uuid
+  establecimiento_id String           @db.Uuid
+  fecha_feriado      DateTime         @db.Date
+  nombre             String           @db.VarChar(120)
+  esta_cerrado       Boolean          @default(true)
+  hora_apertura      DateTime?        @db.Time(6)
+  hora_cierre        DateTime?        @db.Time(6)
+  creado_en          DateTime         @default(now()) @db.Timestamptz(6)
+  establecimientos   establecimientos @relation(fields: [establecimiento_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  negocios           negocios         @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([establecimiento_id, fecha_feriado])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model fotos_establecimiento {
+  id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id         String           @db.Uuid
+  establecimiento_id String           @db.Uuid
+  url                String
+  descripcion        String?          @db.VarChar(200)
+  es_portada         Boolean          @default(false)
+  orden              Int              @default(0)
+  creado_en          DateTime         @default(now()) @db.Timestamptz(6)
+  establecimientos   establecimientos @relation(fields: [establecimiento_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  negocios           negocios         @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model gastos_establecimiento {
+  id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id         String           @db.Uuid
+  establecimiento_id String           @db.Uuid
+  turno_caja_id      String?          @db.Uuid
+  usuario_id         String?          @db.Uuid
+  categoria          categoria_gasto
+  monto              Decimal          @db.Decimal(12, 2)
+  descripcion        String
+  comprobante_url    String?
+  fecha_gasto        DateTime         @default(now()) @db.Timestamptz(6)
+  creado_en          DateTime         @default(now()) @db.Timestamptz(6)
+  establecimientos   establecimientos @relation(fields: [establecimiento_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  negocios           negocios         @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  turnos_caja        turnos_caja?     @relation(fields: [turno_caja_id], references: [id], onUpdate: NoAction)
+  usuarios           usuarios?        @relation(fields: [usuario_id], references: [id], onUpdate: NoAction)
+
+  @@index([establecimiento_id, fecha_gasto(sort: Desc)], map: "idx_gastos_establecimiento_fecha")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model historial_estados_ticket {
+  id                      String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id              String         @db.Uuid
+  ticket_id               String         @db.Uuid
+  estado_anterior         estado_ticket?
+  estado_nuevo            estado_ticket
+  cambiado_por_usuario_id String?        @db.Uuid
+  motivo                  String?
+  cambiado_en             DateTime       @default(now()) @db.Timestamptz(6)
+  usuarios                usuarios?      @relation(fields: [cambiado_por_usuario_id], references: [id], onUpdate: NoAction)
+  negocios                negocios       @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tickets_cola            tickets_cola   @relation(fields: [ticket_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([ticket_id, cambiado_en], map: "idx_historial_ticket")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model horarios_empleado {
+  id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id         String           @db.Uuid
+  empleado_id        String           @db.Uuid
+  establecimiento_id String           @db.Uuid
+  dia_semana         Int              @db.SmallInt
+  hora_inicio        DateTime         @db.Time(6)
+  hora_fin           DateTime         @db.Time(6)
+  es_descanso        Boolean          @default(false)
+  vigente_desde      DateTime?        @db.Date
+  vigente_hasta      DateTime?        @db.Date
+  esta_activo        Boolean          @default(true)
+  creado_en          DateTime         @default(now()) @db.Timestamptz(6)
+  actualizado_en     DateTime         @default(now()) @db.Timestamptz(6)
+  empleados          empleados        @relation(fields: [empleado_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  establecimientos   establecimientos @relation(fields: [establecimiento_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  negocios           negocios         @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([empleado_id, establecimiento_id, dia_semana, esta_activo], map: "idx_horarios_empleado_consulta")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model inventario_establecimiento {
+  id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id         String           @db.Uuid
+  establecimiento_id String           @db.Uuid
+  producto_id        String           @db.Uuid
+  stock_actual       Int              @default(0)
+  stock_minimo       Int              @default(5)
+  actualizado_en     DateTime         @default(now()) @db.Timestamptz(6)
+  establecimientos   establecimientos @relation(fields: [establecimiento_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  negocios           negocios         @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  productos          productos        @relation(fields: [producto_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([establecimiento_id, producto_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model liquidaciones_comision {
+  id                   String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id           String                 @db.Uuid
+  establecimiento_id   String                 @db.Uuid
+  empleado_id          String                 @db.Uuid
+  periodo_inicio       DateTime               @db.Date
+  periodo_fin          DateTime               @db.Date
+  total_comisiones     Decimal                @db.Decimal(12, 2)
+  monto_pagado         Decimal                @db.Decimal(12, 2)
+  tipo_pago            tipo_pago_cliente
+  referencia_pago      String?                @db.VarChar(120)
+  observaciones        String?
+  pagado_en            DateTime               @default(now()) @db.Timestamptz(6)
+  creado_en            DateTime               @default(now()) @db.Timestamptz(6)
+  comisiones_generadas comisiones_generadas[]
+  empleados            empleados              @relation(fields: [empleado_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  establecimientos     establecimientos       @relation(fields: [establecimiento_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  negocios             negocios               @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model miembros_negocio {
+  id                 String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id         String            @db.Uuid
+  usuario_id         String            @db.Uuid
+  rol_id             String            @db.Uuid
+  establecimiento_id String?           @db.Uuid
+  esta_activo        Boolean           @default(true)
+  creado_en          DateTime          @default(now()) @db.Timestamptz(6)
+  actualizado_en     DateTime          @default(now()) @db.Timestamptz(6)
+  establecimientos   establecimientos? @relation(fields: [establecimiento_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  negocios           negocios          @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  roles              roles             @relation(fields: [rol_id], references: [id], onUpdate: NoAction)
+  usuarios           usuarios          @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([usuario_id, esta_activo], map: "idx_miembros_negocio_usuario")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model movimientos_inventario {
+  id                 String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id         String                     @db.Uuid
+  establecimiento_id String                     @db.Uuid
+  producto_id        String                     @db.Uuid
+  tipo_movimiento    tipo_movimiento_inventario
+  cantidad           Int
+  stock_resultante   Int
+  referencia_id      String?                    @db.Uuid
+  notas              String?
+  usuario_id         String?                    @db.Uuid
+  creado_en          DateTime                   @default(now()) @db.Timestamptz(6)
+  establecimientos   establecimientos           @relation(fields: [establecimiento_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  negocios           negocios                   @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  productos          productos                  @relation(fields: [producto_id], references: [id], onUpdate: NoAction)
+  usuarios           usuarios?                  @relation(fields: [usuario_id], references: [id], onUpdate: NoAction)
+
+  @@index([establecimiento_id, producto_id, creado_en(sort: Desc)], map: "idx_movimientos_inv_producto")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model negocios {
+  id                             String                           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nombre                         String                           @db.VarChar(150)
+  razon_social                   String?                          @db.VarChar(200)
+  ruc_nit                        String?                          @db.VarChar(50)
+  slug                           String                           @unique @db.VarChar(120)
+  descripcion                    String?
+  url_logo                       String?
+  correo                         String                           @db.VarChar(255)
+  telefono                       String                           @db.VarChar(30)
+  estado                         estado_negocio                   @default(ACTIVO)
+  configuracion_regional         String                           @default("es-BO") @db.VarChar(10)
+  moneda_defecto                 String                           @default("BOB") @db.Char(3)
+  fecha_registro                 DateTime                         @default(now()) @db.Timestamptz(6)
+  creado_en                      DateTime                         @default(now()) @db.Timestamptz(6)
+  actualizado_en                 DateTime                         @default(now()) @db.Timestamptz(6)
+  eliminado_en                   DateTime?                        @db.Timestamptz(6)
+  ausencias_empleado             ausencias_empleado[]
+  calificaciones                 calificaciones[]
+  canjes_cupon                   canjes_cupon[]
+  categorias_producto            categorias_producto[]
+  categorias_servicio            categorias_servicio[]
+  citas_programadas              citas_programadas[]
+  claves_idempotencia            claves_idempotencia[]
+  comisiones_generadas           comisiones_generadas[]
+  compras_stock                  compras_stock[]
+  cupones                        cupones[]
+  detalle_compras_stock          detalle_compras_stock[]
+  detalle_ordenes_venta          detalle_ordenes_venta[]
+  empleado_establecimientos      empleado_establecimientos[]
+  empleados                      empleados[]
+  establecimientos               establecimientos[]
+  estadisticas_duracion_servicio estadisticas_duracion_servicio[]
+  feriados_establecimiento       feriados_establecimiento[]
+  fotos_establecimiento          fotos_establecimiento[]
+  gastos_establecimiento         gastos_establecimiento[]
+  historial_estados_ticket       historial_estados_ticket[]
+  horarios_empleado              horarios_empleado[]
+  inventario_establecimiento     inventario_establecimiento[]
+  liquidaciones_comision         liquidaciones_comision[]
+  miembros_negocio               miembros_negocio[]
+  movimientos_inventario         movimientos_inventario[]
+  notificaciones                 notificaciones[]
+  ordenes_venta                  ordenes_venta[]
+  pagos_clientes                 pagos_clientes[]
+  pagos_saas                     pagos_saas[]
+  productos                      productos[]
+  proveedores                    proveedores[]
+  publicaciones                  publicaciones[]
+  reglas_comision_empleado       reglas_comision_empleado[]
+  reglas_fidelidad               reglas_fidelidad[]
+  roles                          roles[]
+  servicios                      servicios[]
+  servicios_empleado             servicios_empleado[]
+  servicios_establecimiento      servicios_establecimiento[]
+  suscripciones_negocio          suscripciones_negocio[]
+  ticket_servicios               ticket_servicios[]
+  tickets_cola                   tickets_cola[]
+  turnos_caja                    turnos_caja[]
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model notificaciones {
+  id           String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id   String?             @db.Uuid
+  usuario_id   String?             @db.Uuid
+  ticket_id    String?             @db.Uuid
+  tipo_evento  evento_notificacion
+  canal        canal_notificacion
+  destinatario String              @db.VarChar(255)
+  titulo       String              @db.VarChar(200)
+  cuerpo       String
+  datos_extra  Json?
+  estado       estado_notificacion @default(PENDIENTE)
+  enviado_en   DateTime?           @db.Timestamptz(6)
+  leido_en     DateTime?           @db.Timestamptz(6)
+  creado_en    DateTime            @default(now()) @db.Timestamptz(6)
+  negocios     negocios?           @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tickets_cola tickets_cola?       @relation(fields: [ticket_id], references: [id], onUpdate: NoAction)
+  usuarios     usuarios?           @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model ordenes_venta {
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id            String                  @db.Uuid
+  establecimiento_id    String                  @db.Uuid
+  turno_caja_id         String?                 @db.Uuid
+  ticket_id             String?                 @db.Uuid
+  cliente_id            String?                 @db.Uuid
+  cupon_id              String?                 @db.Uuid
+  numero_comprobante    String                  @db.VarChar(40)
+  subtotal              Decimal                 @db.Decimal(12, 2)
+  descuento_total       Decimal                 @default(0.00) @db.Decimal(12, 2)
+  impuesto_total        Decimal                 @default(0.00) @db.Decimal(12, 2)
+  total_cobrado         Decimal                 @db.Decimal(12, 2)
+  ganancia_bruta        Decimal                 @default(0.00) @db.Decimal(12, 2)
+  estado_pago           estado_pago             @default(EXITOSO)
+  creado_en             DateTime                @default(now()) @db.Timestamptz(6)
+  canjes_cupon          canjes_cupon[]
+  detalle_ordenes_venta detalle_ordenes_venta[]
+  clientes              clientes?               @relation(fields: [cliente_id], references: [id], onUpdate: NoAction)
+  cupones               cupones?                @relation(fields: [cupon_id], references: [id], onUpdate: NoAction)
+  establecimientos      establecimientos        @relation(fields: [establecimiento_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  negocios              negocios                @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tickets_cola          tickets_cola?           @relation(fields: [ticket_id], references: [id], onUpdate: NoAction)
+  turnos_caja           turnos_caja?            @relation(fields: [turno_caja_id], references: [id], onUpdate: NoAction)
+  pagos_clientes        pagos_clientes[]
+
+  @@unique([establecimiento_id, numero_comprobante])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model pagos_clientes {
+  id                 String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id         String            @db.Uuid
+  establecimiento_id String            @db.Uuid
+  orden_id           String            @db.Uuid
+  cliente_id         String?           @db.Uuid
+  tipo_pago          tipo_pago_cliente
+  monto              Decimal           @db.Decimal(12, 2)
+  moneda             String            @default("BOB") @db.Char(3)
+  referencia_externa String?           @db.VarChar(120)
+  estado_pago        estado_pago       @default(EXITOSO)
+  pagado_en          DateTime          @default(now()) @db.Timestamptz(6)
+  clientes           clientes?         @relation(fields: [cliente_id], references: [id], onUpdate: NoAction)
+  establecimientos   establecimientos  @relation(fields: [establecimiento_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  negocios           negocios          @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  ordenes_venta      ordenes_venta     @relation(fields: [orden_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([negocio_id, establecimiento_id, pagado_en(sort: Desc)], map: "idx_pagos_clientes_fecha")
+  @@index([orden_id], map: "idx_pagos_clientes_orden")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model pagos_saas {
+  id                       String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id               String                @db.Uuid
+  suscripcion_id           String                @db.Uuid
+  monto                    Decimal               @db.Decimal(12, 2)
+  moneda                   String                @db.Char(3)
+  estado_pago              estado_pago
+  pasarela                 String                @db.VarChar(50)
+  id_transaccion_pasarela  String                @unique @db.VarChar(150)
+  inicio_periodo_facturado DateTime              @db.Timestamptz(6)
+  fin_periodo_facturado    DateTime              @db.Timestamptz(6)
+  pagado_en                DateTime?             @db.Timestamptz(6)
+  metadatos                Json?
+  creado_en                DateTime              @default(now()) @db.Timestamptz(6)
+  negocios                 negocios              @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  suscripciones_negocio    suscripciones_negocio @relation(fields: [suscripcion_id], references: [id], onUpdate: NoAction)
+}
+
+model paises {
+  id              String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  codigo_iso      String          @unique @db.Char(2)
+  nombre          String          @db.VarChar(100)
+  codigo_telefono String          @db.VarChar(10)
+  moneda_defecto  String          @db.Char(3)
+  creado_en       DateTime        @default(now()) @db.Timestamptz(6)
+  actualizado_en  DateTime        @default(now()) @db.Timestamptz(6)
+  departamentos   departamentos[]
+}
+
+model permisos {
+  id           String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  codigo       String         @unique @db.VarChar(100)
+  modulo       String         @db.VarChar(50)
+  descripcion  String?
+  rol_permisos rol_permisos[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model planes_suscripcion {
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  codigo                String                  @unique @db.VarChar(50)
+  nombre                String                  @db.VarChar(100)
+  descripcion           String?
+  precio_mensual        Decimal                 @db.Decimal(12, 2)
+  precio_anual          Decimal                 @db.Decimal(12, 2)
+  moneda                String                  @default("USD") @db.Char(3)
+  max_establecimientos  Int
+  max_empleados         Int
+  max_productos         Int                     @default(50)
+  max_publicaciones_mes Int                     @default(30)
+  max_almacenamiento_mb Int                     @default(1024)
+  funcionalidades       Json                    @default("{}")
+  esta_activo           Boolean                 @default(true)
+  creado_en             DateTime                @default(now()) @db.Timestamptz(6)
+  actualizado_en        DateTime                @default(now()) @db.Timestamptz(6)
+  suscripciones_negocio suscripciones_negocio[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model productos {
+  id                         String                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id                 String                       @db.Uuid
+  categoria_id               String                       @db.Uuid
+  sku                        String?                      @db.VarChar(60)
+  codigo_barras              String?                      @db.VarChar(80)
+  nombre                     String                       @db.VarChar(150)
+  descripcion                String?
+  precio_costo               Decimal                      @default(0.00) @db.Decimal(12, 2)
+  precio_venta               Decimal                      @db.Decimal(12, 2)
+  url_imagen                 String?
+  controla_stock             Boolean                      @default(true)
+  esta_activo                Boolean                      @default(true)
+  creado_en                  DateTime                     @default(now()) @db.Timestamptz(6)
+  actualizado_en             DateTime                     @default(now()) @db.Timestamptz(6)
+  eliminado_en               DateTime?                    @db.Timestamptz(6)
+  detalle_compras_stock      detalle_compras_stock[]
+  detalle_ordenes_venta      detalle_ordenes_venta[]
+  inventario_establecimiento inventario_establecimiento[]
+  movimientos_inventario     movimientos_inventario[]
+  categorias_producto        categorias_producto          @relation(fields: [categoria_id], references: [id], onUpdate: NoAction)
+  negocios                   negocios                     @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model proveedores {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id     String          @db.Uuid
+  nombre         String          @db.VarChar(150)
+  contacto       String?         @db.VarChar(100)
+  telefono       String?         @db.VarChar(30)
+  correo         String?         @db.VarChar(255)
+  nit            String?         @db.VarChar(50)
+  direccion      String?         @db.VarChar(255)
+  esta_activo    Boolean         @default(true)
+  creado_en      DateTime        @default(now()) @db.Timestamptz(6)
+  actualizado_en DateTime        @default(now()) @db.Timestamptz(6)
+  eliminado_en   DateTime?       @db.Timestamptz(6)
+  compras_stock  compras_stock[]
+  negocios       negocios        @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model publicaciones {
+  id                      String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id              String                    @db.Uuid
+  establecimiento_id      String                    @db.Uuid
+  empleado_id             String?                   @db.Uuid
+  tipo_media              tipo_media_publicacion
+  url_media               String
+  url_miniatura           String?
+  duracion_seg            Int?
+  descripcion             String?
+  etiquetas               String[]
+  conteo_likes            Int                       @default(0)
+  conteo_comentarios      Int                       @default(0)
+  conteo_vistas           Int                       @default(0)
+  estado_moderacion       estado_moderacion         @default(APROBADO)
+  creado_en               DateTime                  @default(now()) @db.Timestamptz(6)
+  actualizado_en          DateTime                  @default(now()) @db.Timestamptz(6)
+  eliminado_en            DateTime?                 @db.Timestamptz(6)
+  comentarios_publicacion comentarios_publicacion[]
+  empleados               empleados?                @relation(fields: [empleado_id], references: [id], onUpdate: NoAction)
+  establecimientos        establecimientos          @relation(fields: [establecimiento_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  negocios                negocios                  @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  reacciones_publicacion  reacciones_publicacion[]
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model reacciones_publicacion {
+  publicacion_id String        @db.Uuid
+  usuario_id     String        @db.Uuid
+  creado_en      DateTime      @default(now()) @db.Timestamptz(6)
+  publicaciones  publicaciones @relation(fields: [publicacion_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  usuarios       usuarios      @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([publicacion_id, usuario_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model reglas_comision_empleado {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id          String    @db.Uuid
+  empleado_id         String    @unique @db.Uuid
+  porcentaje_servicio Decimal   @default(50.00) @db.Decimal(5, 2)
+  porcentaje_producto Decimal   @default(10.00) @db.Decimal(5, 2)
+  esta_activo         Boolean   @default(true)
+  creado_en           DateTime  @default(now()) @db.Timestamptz(6)
+  empleados           empleados @relation(fields: [empleado_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  negocios            negocios  @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model reglas_fidelidad {
+  id                     String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id             String?           @db.Uuid
+  nombre                 String            @db.VarChar(150)
+  descripcion            String?
+  servicios_requeridos   Int               @default(15)
+  porcentaje_descuento   Decimal           @default(100.00) @db.Decimal(5, 2)
+  financiado_por         financiador_cupon @default(PLATAFORMA_SAAS)
+  dias_vigencia          Int               @default(60)
+  aplica_cualquier_estab Boolean           @default(true)
+  esta_activo            Boolean           @default(true)
+  creado_en              DateTime          @default(now()) @db.Timestamptz(6)
+  actualizado_en         DateTime          @default(now()) @db.Timestamptz(6)
+  cupones                cupones[]
+  negocios               negocios?         @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model rol_permisos {
+  rol_id     String   @db.Uuid
+  permiso_id String   @db.Uuid
+  permisos   permisos @relation(fields: [permiso_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  roles      roles    @relation(fields: [rol_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([rol_id, permiso_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model roles {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id       String?            @db.Uuid
+  codigo           String             @db.VarChar(50)
+  nombre           String             @db.VarChar(100)
+  descripcion      String?
+  es_sistema       Boolean            @default(false)
+  creado_en        DateTime           @default(now()) @db.Timestamptz(6)
+  actualizado_en   DateTime           @default(now()) @db.Timestamptz(6)
+  miembros_negocio miembros_negocio[]
+  rol_permisos     rol_permisos[]
+  negocios         negocios?          @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model seguidores_establecimiento {
+  id                      String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cliente_id              String           @db.Uuid
+  establecimiento_id      String           @db.Uuid
+  empleado_id             String?          @db.Uuid
+  notificar_publicaciones Boolean          @default(true)
+  notificar_promociones   Boolean          @default(true)
+  creado_en               DateTime         @default(now()) @db.Timestamptz(6)
+  clientes                clientes         @relation(fields: [cliente_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  empleados               empleados?       @relation(fields: [empleado_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  establecimientos        establecimientos @relation(fields: [establecimiento_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([establecimiento_id], map: "idx_seguidores_estab")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model servicios {
+  id                             String                           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id                     String                           @db.Uuid
+  categoria_id                   String                           @db.Uuid
+  nombre                         String                           @db.VarChar(120)
+  descripcion                    String?
+  precio_base                    Decimal                          @db.Decimal(12, 2)
+  duracion_base_min              Int
+  url_imagen                     String?
+  esta_activo                    Boolean                          @default(true)
+  creado_en                      DateTime                         @default(now()) @db.Timestamptz(6)
+  actualizado_en                 DateTime                         @default(now()) @db.Timestamptz(6)
+  eliminado_en                   DateTime?                        @db.Timestamptz(6)
+  detalle_ordenes_venta          detalle_ordenes_venta[]
+  estadisticas_duracion_servicio estadisticas_duracion_servicio[]
+  categorias_servicio            categorias_servicio              @relation(fields: [categoria_id], references: [id], onUpdate: NoAction)
+  negocios                       negocios                         @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  servicios_empleado             servicios_empleado[]
+  servicios_establecimiento      servicios_establecimiento[]
+  ticket_servicios               ticket_servicios[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model servicios_empleado {
+  id                         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id                 String    @db.Uuid
+  empleado_id                String    @db.Uuid
+  servicio_id                String    @db.Uuid
+  precio_personalizado       Decimal?  @db.Decimal(12, 2)
+  duracion_personalizada_min Int?
+  esta_activo                Boolean   @default(true)
+  creado_en                  DateTime  @default(now()) @db.Timestamptz(6)
+  actualizado_en             DateTime  @default(now()) @db.Timestamptz(6)
+  empleados                  empleados @relation(fields: [empleado_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  negocios                   negocios  @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  servicios                  servicios @relation(fields: [servicio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([empleado_id, servicio_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model servicios_establecimiento {
+  id                         String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id                 String           @db.Uuid
+  establecimiento_id         String           @db.Uuid
+  servicio_id                String           @db.Uuid
+  precio_personalizado       Decimal?         @db.Decimal(12, 2)
+  duracion_personalizada_min Int?
+  esta_activo                Boolean          @default(true)
+  creado_en                  DateTime         @default(now()) @db.Timestamptz(6)
+  actualizado_en             DateTime         @default(now()) @db.Timestamptz(6)
+  establecimientos           establecimientos @relation(fields: [establecimiento_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  negocios                   negocios         @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  servicios                  servicios        @relation(fields: [servicio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([establecimiento_id, servicio_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model spatial_ref_sys {
+  srid      Int     @id
+  auth_name String? @db.VarChar(256)
+  auth_srid Int?
+  srtext    String? @db.VarChar(2048)
+  proj4text String? @db.VarChar(2048)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model suscripciones_negocio {
+  id                        String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id                String             @db.Uuid
+  plan_id                   String             @db.Uuid
+  estado                    estado_suscripcion
+  ciclo_facturacion         ciclo_facturacion
+  inicio_periodo_actual     DateTime           @db.Timestamptz(6)
+  fin_periodo_actual        DateTime           @db.Timestamptz(6)
+  cancelar_al_final_periodo Boolean            @default(false)
+  fin_prueba_en             DateTime?          @db.Timestamptz(6)
+  extra_establecimientos    Int                @default(0)
+  extra_empleados           Int                @default(0)
+  extra_productos           Int                @default(0)
+  creado_en                 DateTime           @default(now()) @db.Timestamptz(6)
+  actualizado_en            DateTime           @default(now()) @db.Timestamptz(6)
+  pagos_saas                pagos_saas[]
+  negocios                  negocios           @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  planes_suscripcion        planes_suscripcion @relation(fields: [plan_id], references: [id], onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model ticket_servicios {
+  id                    String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id            String       @db.Uuid
+  ticket_id             String       @db.Uuid
+  servicio_id           String       @db.Uuid
+  orden                 Int          @default(1)
+  precio_unitario       Decimal      @db.Decimal(12, 2)
+  duracion_estimada_min Int
+  duracion_real_min     Int?
+  creado_en             DateTime     @default(now()) @db.Timestamptz(6)
+  negocios              negocios     @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  servicios             servicios    @relation(fields: [servicio_id], references: [id], onUpdate: NoAction)
+  tickets_cola          tickets_cola @relation(fields: [ticket_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([ticket_id], map: "idx_ticket_servicios_ticket")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model tickets_cola {
+  id                          String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id                  String                     @db.Uuid
+  establecimiento_id          String                     @db.Uuid
+  empleado_id                 String                     @db.Uuid
+  cliente_id                  String?                    @db.Uuid
+  cita_id                     String?                    @db.Uuid
+  ticket_origen_id            String?                    @db.Uuid
+  numero_ticket               String                     @db.VarChar(20)
+  fecha_cola                  DateTime                   @db.Date
+  origen                      origen_ticket
+  modo_asignacion             modo_asignacion
+  estado                      estado_ticket              @default(ESPERANDO)
+  nivel_prioridad             Int                        @default(0) @db.SmallInt
+  posicion_cola               Int?
+  duracion_total_estimada_min Int
+  precio_total                Decimal                    @db.Decimal(12, 2)
+  inicio_estimado_en          DateTime                   @db.Timestamptz(6)
+  fin_estimado_en             DateTime                   @db.Timestamptz(6)
+  llamado_en                  DateTime?                  @db.Timestamptz(6)
+  iniciado_en                 DateTime?                  @db.Timestamptz(6)
+  pausado_en                  DateTime?                  @db.Timestamptz(6)
+  segundos_pausados           Int                        @default(0)
+  completado_en               DateTime?                  @db.Timestamptz(6)
+  cancelado_en                DateTime?                  @db.Timestamptz(6)
+  motivo_cancelacion          String?
+  nombre_invitado             String?                    @db.VarChar(120)
+  telefono_invitado           String?                    @db.VarChar(30)
+  creado_en                   DateTime                   @default(now()) @db.Timestamptz(6)
+  actualizado_en              DateTime                   @default(now()) @db.Timestamptz(6)
+  calificaciones              calificaciones?
+  historial_estados_ticket    historial_estados_ticket[]
+  notificaciones              notificaciones[]
+  ordenes_venta               ordenes_venta[]
+  ticket_servicios            ticket_servicios[]
+  citas_programadas           citas_programadas?         @relation(fields: [cita_id], references: [id], onUpdate: NoAction)
+  clientes                    clientes?                  @relation(fields: [cliente_id], references: [id], onUpdate: NoAction)
+  empleados                   empleados                  @relation(fields: [empleado_id], references: [id], onUpdate: NoAction)
+  establecimientos            establecimientos           @relation(fields: [establecimiento_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  negocios                    negocios                   @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tickets_cola                tickets_cola?              @relation("tickets_colaTotickets_cola", fields: [ticket_origen_id], references: [id], onUpdate: NoAction)
+  other_tickets_cola          tickets_cola[]             @relation("tickets_colaTotickets_cola")
+
+  @@unique([establecimiento_id, fecha_cola, numero_ticket])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model turnos_caja {
+  id                     String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocio_id             String                   @db.Uuid
+  establecimiento_id     String                   @db.Uuid
+  usuario_cajero_id      String                   @db.Uuid
+  monto_apertura         Decimal                  @default(0.00) @db.Decimal(12, 2)
+  monto_esperado         Decimal?                 @db.Decimal(12, 2)
+  monto_cierre_real      Decimal?                 @db.Decimal(12, 2)
+  diferencia             Decimal?                 @db.Decimal(12, 2)
+  abierto_en             DateTime                 @default(now()) @db.Timestamptz(6)
+  cerrado_en             DateTime?                @db.Timestamptz(6)
+  observaciones          String?
+  gastos_establecimiento gastos_establecimiento[]
+  ordenes_venta          ordenes_venta[]
+  establecimientos       establecimientos         @relation(fields: [establecimiento_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  negocios               negocios                 @relation(fields: [negocio_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  usuarios               usuarios                 @relation(fields: [usuario_cajero_id], references: [id], onUpdate: NoAction)
+}
+
+model usuarios {
+  id                       String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  correo                   String                     @db.VarChar(255)
+  clave_hash               String
+  nombre_completo          String                     @db.VarChar(150)
+  telefono                 String?                    @db.VarChar(30)
+  url_avatar               String?
+  es_admin_global          Boolean                    @default(false)
+  esta_activo              Boolean                    @default(true)
+  ultimo_acceso_en         DateTime?                  @db.Timestamptz(6)
+  creado_en                DateTime                   @default(now()) @db.Timestamptz(6)
+  actualizado_en           DateTime                   @default(now()) @db.Timestamptz(6)
+  eliminado_en             DateTime?                  @db.Timestamptz(6)
+  claves_idempotencia      claves_idempotencia[]
+  clientes                 clientes?
+  comentarios_publicacion  comentarios_publicacion[]
+  dispositivos_usuario     dispositivos_usuario[]
+  empleados                empleados[]
+  gastos_establecimiento   gastos_establecimiento[]
+  historial_estados_ticket historial_estados_ticket[]
+  miembros_negocio         miembros_negocio[]
+  movimientos_inventario   movimientos_inventario[]
+  notificaciones           notificaciones[]
+  reacciones_publicacion   reacciones_publicacion[]
+  turnos_caja              turnos_caja[]
+}
+
+enum canal_notificacion {
+  PUSH
+  CORREO
+  SMS
+  EN_APP
+}
+
+enum categoria_gasto {
+  INSUMOS
+  ALQUILER
+  SERVICIOS_BASICOS
+  ADELANTO_EMPLEADO
+  MANTENIMIENTO
+  PUBLICIDAD
+  RETIRO_DUENO
+  OTRO
+}
+
+enum ciclo_facturacion {
+  MENSUAL
+  ANUAL
+}
+
+enum estado_cita {
+  PENDIENTE
+  CONFIRMADA
+  EN_RECEPCION
+  COMPLETADA
+  CANCELADA
+  NO_ASISTIO
+}
+
+enum estado_cupon {
+  DISPONIBLE
+  CANJEADO
+  EXPIRADO
+  ANULADO
+}
+
+enum estado_laboral {
+  ACTIVO
+  CON_LICENCIA
+  SUSPENDIDO
+  CESADO
+}
+
+enum estado_moderacion {
+  PENDIENTE
+  APROBADO
+  RECHAZADO
+  REPORTADO
+}
+
+enum estado_negocio {
+  ACTIVO
+  SUSPENDIDO
+  PENDIENTE_VERIFICACION
+  INACTIVO
+}
+
+enum estado_notificacion {
+  PENDIENTE
+  ENVIADO
+  FALLIDO
+  LEIDO
+}
+
+enum estado_outbox {
+  PENDIENTE
+  PROCESADO
+  FALLIDO
+}
+
+enum estado_pago {
+  PENDIENTE
+  EXITOSO
+  FALLIDO
+  REEMBOLSADO
+}
+
+enum estado_suscripcion {
+  PRUEBA
+  ACTIVA
+  MORA
+  CANCELADA
+  EXPIRADA
+}
+
+enum estado_ticket {
+  ESPERANDO
+  LLAMADO
+  EN_ATENCION
+  PAUSADO
+  COMPLETADO
+  CANCELADO
+  NO_ASISTIO
+  TRANSFERIDO
+}
+
+enum evento_notificacion {
+  TICKET_CREADO
+  TURNO_PROXIMO
+  TURNO_LLAMADO
+  CAMBIO_POSICION
+  ALERTA_RETRASO
+  TICKET_CANCELADO
+  ATENCION_INICIADA
+  ATENCION_FINALIZADA
+  CUPON_OTORGADO
+  NUEVA_PUBLICACION
+  NUEVO_COMENTARIO
+  COMPRA_CONFIRMADA
+}
+
+enum financiador_cupon {
+  PLATAFORMA_SAAS
+  NEGOCIO
+}
+
+enum modo_asignacion {
+  MANUAL
+  AUTOMATICO
+}
+
+enum origen_ticket {
+  APP
+  WEB
+  PRESENCIAL
+  CITA
+}
+
+enum plataforma_dispositivo {
+  ANDROID
+  IOS
+  WEB
+}
+
+enum tipo_ausencia {
+  VACACIONES
+  PERMISO
+  DESCANSO_MEDICO
+  PERSONAL
+  OTRO
+}
+
+enum tipo_item_venta {
+  SERVICIO
+  PRODUCTO
+}
+
+enum tipo_media_publicacion {
+  VIDEO
+  IMAGEN
+}
+
+enum tipo_movimiento_inventario {
+  ENTRADA
+  SALIDA_VENTA
+  AJUSTE_POSITIVO
+  AJUSTE_NEGATIVO
+  DEVOLUCION
+}
+
+enum tipo_pago_cliente {
+  EFECTIVO
+  QR_SIMPLE
+  TIGO_MONEY
+  TARJETA_DEBITO
+  TARJETA_CREDITO
+  TRANSFERENCIA_BANCARIA
+  BILLETERA_DIGITAL
+  CUPON
+}

@@ -1,0 +1,690 @@
+{
+  "info": {
+    "_postman_id": "peluquerias-saas-api-v1",
+    "name": "Peluquerías SaaS — Backend API v1",
+    "description": "Colección completa de endpoints del backend NestJS.\n\n**Base URL:** `{{baseUrl}}/api/v1`\n\n**Flujo recomendado:**\n1. `POST /auth/registro-cliente` → crea usuario + cliente\n2. `POST /auth/login` → guarda tokens automáticamente\n3. Rutas protegidas usan Bearer automáticamente\n4. `POST /auth/logout` → invalida token (blacklist Redis)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000", "type": "string" },
+    { "key": "token_acceso", "value": "", "type": "string" },
+    { "key": "token_refresco", "value": "", "type": "string" },
+    { "key": "negocio_id", "value": "", "type": "string" },
+    { "key": "usuario_id", "value": "", "type": "string" },
+    { "key": "test_email", "value": "", "type": "string" },
+    { "key": "ws_ticket", "value": "", "type": "string" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token_acceso}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "🔐 Auth",
+      "item": [
+        {
+          "name": "Registro Cliente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Respuesta exitosa', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.exito).to.be.true;",
+                  "  pm.expect(json.datos.id).to.be.a('string');",
+                  "  pm.collectionVariables.set('usuario_id', json.datos.id);",
+                  "  console.log('Usuario creado:', json.datos.id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"cliente_prueba@peluquerias.bo\",\n  \"clave\": \"ClientePass123\",\n  \"nombre_completo\": \"Juan Carlos Mamani\",\n  \"telefono\": \"+59170123456\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/registro-cliente",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "registro-cliente"]
+            },
+            "description": "Crea usuario tipo CLIENTE. Genera entrada en `usuarios` y `clientes` en una transacción atómica.\n\n**Validaciones:**\n- `correo`: email válido\n- `clave`: mínimo 8 chars, debe tener mayúsculas, minúsculas y números\n- `nombre_completo`: mínimo 2 chars\n- `telefono`: opcional"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Tokens recibidos', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.exito).to.be.true;",
+                  "  pm.expect(json.datos.token_acceso).to.be.a('string');",
+                  "  pm.expect(json.datos.token_refresco).to.be.a('string');",
+                  "  pm.expect(json.datos.expira_en).to.equal(900);",
+                  "  pm.collectionVariables.set('token_acceso', json.datos.token_acceso);",
+                  "  pm.collectionVariables.set('token_refresco', json.datos.token_refresco);",
+                  "  console.log('✅ Tokens guardados en variables de colección');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"cliente_prueba@peluquerias.bo\",\n  \"clave\": \"ClientePass123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            },
+            "description": "Autentica usuario. Los tokens se guardan automáticamente en las variables de colección para usar en las siguientes peticiones.\n\n**Tokens:**\n- `token_acceso`: JWT HS256, TTL 900s (15 min)\n- `token_refresco`: JWT HS256, TTL 604800s (7 días)"
+          }
+        },
+        {
+          "name": "Login — Superadmin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "if (json.exito) {",
+                  "  pm.collectionVariables.set('token_acceso', json.datos.token_acceso);",
+                  "  pm.collectionVariables.set('token_refresco', json.datos.token_refresco);",
+                  "  console.log('✅ Superadmin autenticado');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"superadmin@peluquerias.bo\",\n  \"clave\": \"SuperAdmin2024!\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            },
+            "description": "Login del superadmin global. `es_admin_global: true` en el JWT bypasea guards de roles, permisos y suscripción."
+          }
+        },
+        {
+          "name": "Olvidé mi clave",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Mensaje genérico por seguridad', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.datos.mensaje).to.include('instrucciones');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"cliente_prueba@peluquerias.bo\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/olvide-clave",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "olvide-clave"]
+            },
+            "description": "Envía email de recuperación vía Mailgun. No revela si el correo existe (security by design). El token se almacena en Redis con TTL 2h."
+          }
+        },
+        {
+          "name": "Restablecer clave",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 o 400', () => {",
+                  "  pm.expect([200, 400]).to.include(pm.response.code);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token_recuperacion\": \"REEMPLAZAR_CON_UUID_DEL_EMAIL\",\n  \"nueva_clave\": \"NuevaClave123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/restablecer-clave",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "restablecer-clave"]
+            },
+            "description": "Restablece clave usando el token del email (UUID, TTL 2h, en Redis `reset:<uuid>`)."
+          }
+        },
+        {
+          "name": "Refrescar Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "if (json.datos?.token_acceso) {",
+                  "  pm.collectionVariables.set('token_acceso', json.datos.token_acceso);",
+                  "  console.log('✅ Access token renovado');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token_refresco\": \"{{token_refresco}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/refrescar-token",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "refrescar-token"]
+            },
+            "description": "Renueva el `token_acceso` sin re-autenticar. Valida el `token_refresco` contra Redis."
+          }
+        },
+        {
+          "name": "WebSocket Ticket",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ticket UUID válido', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.datos.ticket).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);",
+                  "  pm.collectionVariables.set('ws_ticket', json.datos.ticket);",
+                  "  console.log('WS Ticket (TTL 30s):', json.datos.ticket);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/ws-ticket",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "ws-ticket"]
+            },
+            "description": "Genera un ticket UUID de un solo uso (TTL 30s en Redis `ws_ticket:<uuid>`) para autenticar conexiones WebSocket. Requiere JWT válido."
+          }
+        },
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 204 Sin body', () => pm.response.to.have.status(204));",
+                  "pm.collectionVariables.set('token_acceso', '');",
+                  "pm.collectionVariables.set('token_refresco', '');",
+                  "console.log('✅ Sesión cerrada, tokens limpiados de variables');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "logout"]
+            },
+            "description": "Cierra sesión. Añade el `jti` del token a la blacklist Redis (`blacklist:jwt:<jti>`) con TTL = tiempo restante del token."
+          }
+        }
+      ]
+    },
+    {
+      "name": "📧 Mail",
+      "item": [
+        {
+          "name": "Enviar Email de Prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 o 201', () => {",
+                  "  pm.expect([200, 201]).to.include(pm.response.code);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to\": \"jpvalencia.developer@gmail.com\",\n  \"subject\": \"Test desde Peluquerías SaaS Bolivia\",\n  \"text\": \"Email de prueba del backend NestJS con Mailgun sandbox.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/mail/test",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "mail", "test"]
+            },
+            "description": "Envía email vía Mailgun sandbox. Requiere JWT válido (Bearer heredado de la colección)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏥 Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Formato respuesta estándar', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('exito');",
+                  "  pm.expect(json).to.have.property('meta');",
+                  "  pm.expect(json.meta).to.have.property('servidor_tiempo');",
+                  "  pm.expect(json.meta.version_api).to.equal('v1');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1"]
+            },
+            "description": "Endpoint raíz — verifica que el servidor está activo. Ruta pública."
+          }
+        }
+      ]
+    },
+    {
+      "name": "⛔ Errores y Validaciones",
+      "item": [
+        {
+          "name": "401 — Token inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Formato error RFC 7807', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.exito).to.be.false;",
+                  "  pm.expect(json.error_tipo).to.equal('UNAUTHORIZED');",
+                  "  pm.expect(json.meta).to.have.property('servidor_tiempo');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "token_invalido_123abc", "type": "string" }]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/ws-ticket",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "ws-ticket"]
+            },
+            "description": "Verifica que un Bearer token inválido retorna 401 con el formato estándar de error."
+          }
+        },
+        {
+          "name": "400 — Validación DTO",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Formato error correcto', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.exito).to.be.false;",
+                  "  pm.expect(json.codigo).to.equal(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"no-es-un-email\",\n  \"clave\": \"corta\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            },
+            "description": "Verifica ValidationPipe: correo inválido + clave < 8 chars → 400 Bad Request."
+          }
+        },
+        {
+          "name": "400 — Propiedades extra (forbidNonWhitelisted)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400 — Propiedades no permitidas', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"test@peluquerias.bo\",\n  \"clave\": \"ValidPass123\",\n  \"campo_extra\": \"no_permitido\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            },
+            "description": "Verifica `forbidNonWhitelisted: true` en el ValidationPipe global. Propiedades extra → 400."
+          }
+        },
+        {
+          "name": "409 — Registro duplicado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 409 Conflict', () => pm.response.to.have.status(409));",
+                  "const json = pm.response.json();",
+                  "pm.test('Mensaje de duplicado', () => pm.expect(json.mensaje).to.include('registrado'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"cliente_prueba@peluquerias.bo\",\n  \"clave\": \"ClientePass123\",\n  \"nombre_completo\": \"Duplicado Test\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/registro-cliente",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "registro-cliente"]
+            },
+            "description": "Registrar un correo ya existente → 409 Conflict (antes necesitas haber ejecutado 'Registro Cliente')."
+          }
+        }
+      ]
+    },
+    {
+      "name": "🧪 Flujo E2E Completo",
+      "description": "Ejecutar en orden. Usa timestamps únicos para evitar conflictos de datos.",
+      "item": [
+        {
+          "name": "1. Registro nuevo usuario",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const ts = Date.now().toString().slice(-8);",
+                  "pm.collectionVariables.set('test_email', `e2e_${ts}@peluquerias.bo`);",
+                  "console.log('Email de prueba:', pm.collectionVariables.get('test_email'));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.expect(json.exito).to.be.true;",
+                  "pm.collectionVariables.set('usuario_id', json.datos.id);",
+                  "console.log('✅ Paso 1 OK — usuario_id:', json.datos.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{test_email}}\",\n  \"clave\": \"TestPass123\",\n  \"nombre_completo\": \"Test E2E Bolivia\",\n  \"telefono\": \"+59170999888\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/registro-cliente",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "registro-cliente"]
+            }
+          }
+        },
+        {
+          "name": "2. Login con nuevo usuario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.expect(json.datos.expira_en).to.equal(900);",
+                  "pm.collectionVariables.set('token_acceso', json.datos.token_acceso);",
+                  "pm.collectionVariables.set('token_refresco', json.datos.token_refresco);",
+                  "console.log('✅ Paso 2 OK — tokens guardados');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{test_email}}\",\n  \"clave\": \"TestPass123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "3. Obtener WS Ticket (ruta protegida)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.expect(json.datos.ticket).to.match(/^[0-9a-f-]{36}$/);",
+                  "pm.collectionVariables.set('ws_ticket', json.datos.ticket);",
+                  "console.log('✅ Paso 3 OK — ticket:', json.datos.ticket);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/ws-ticket",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "ws-ticket"]
+            }
+          }
+        },
+        {
+          "name": "4. Health con JWT válido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.expect(json.meta.version_api).to.equal('v1');",
+                  "console.log('✅ Paso 4 OK — servidor_tiempo:', json.meta.servidor_tiempo);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1"]
+            }
+          }
+        },
+        {
+          "name": "5. Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('204 No Content', () => pm.response.to.have.status(204));",
+                  "console.log('✅ Paso 5 OK — sesión cerrada');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "logout"]
+            }
+          }
+        },
+        {
+          "name": "6. Verificar blacklist post-logout (401 esperado)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('401 — Token revocado (blacklist Redis activa)', () => pm.response.to.have.status(401));",
+                  "const json = pm.response.json();",
+                  "pm.expect(json.exito).to.be.false;",
+                  "pm.collectionVariables.set('token_acceso', '');",
+                  "pm.collectionVariables.set('token_refresco', '');",
+                  "console.log('✅ Paso 6 OK — blacklist funcionando correctamente');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/ws-ticket",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "ws-ticket"]
+            },
+            "description": "Reutiliza el token anterior (ya revocado). Debe retornar 401 porque el JTI está en la blacklist de Redis."
+          }
+        }
+      ]
+    }
+  ]
+}
