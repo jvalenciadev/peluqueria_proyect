@@ -80,6 +80,81 @@ WHERE EXISTS (SELECT 1 FROM negocios WHERE id = 'a0000000-0000-0000-0000-0000000
         AND usuario_id = 'c0000000-0000-0000-0000-000000000002'
   );
 
+-- 6. Perfil de empleado + sucursal + horarios (Lun-Sab 08:00-21:00) para barbero1@negocio.pe
+INSERT INTO empleados (
+    id, negocio_id, usuario_id, nombres, apellidos, nombre_publico,
+    especialidad, estado_laboral, fecha_contratacion, disponible_para_cola
+)
+VALUES (
+    'e0000000-0000-0000-0000-000000000002',
+    'a0000000-0000-0000-0000-000000000001',
+    'c0000000-0000-0000-0000-000000000002',
+    'Mateo',
+    'Barbero Royal',
+    'Mateo (Barbero 1)',
+    'Degradados y Barba',
+    'ACTIVO',
+    CURRENT_DATE,
+    true
+)
+ON CONFLICT (id) DO UPDATE
+SET disponible_para_cola = true,
+    estado_laboral = 'ACTIVO';
+
+INSERT INTO empleado_establecimientos (negocio_id, empleado_id, establecimiento_id, esta_activo)
+VALUES (
+    'a0000000-0000-0000-0000-000000000001',
+    'e0000000-0000-0000-0000-000000000002',
+    'b0000000-0000-0000-0000-000000000001',
+    true
+)
+ON CONFLICT (empleado_id, establecimiento_id) DO UPDATE
+SET esta_activo = true;
+
+INSERT INTO horarios_empleado (negocio_id, empleado_id, establecimiento_id, dia_semana, hora_inicio, hora_fin, es_descanso, esta_activo)
+SELECT
+    'a0000000-0000-0000-0000-000000000001'::uuid,
+    'e0000000-0000-0000-0000-000000000002'::uuid,
+    'b0000000-0000-0000-0000-000000000001'::uuid,
+    d,
+    '08:00'::time,
+    '21:00'::time,
+    false,
+    true
+FROM generate_series(1, 6) AS d
+WHERE NOT EXISTS (
+    SELECT 1 FROM horarios_empleado
+    WHERE empleado_id = 'e0000000-0000-0000-0000-000000000002'::uuid
+      AND dia_semana = d
+);
+
+-- 7. Notificaciones de prueba para dueno1@negocio.pe
+INSERT INTO notificaciones (id, negocio_id, usuario_id, tipo_evento, canal, destinatario, titulo, cuerpo, estado)
+VALUES
+    (
+        'f0000000-0000-0000-0000-000000000001',
+        'a0000000-0000-0000-0000-000000000001',
+        '576f173c-4c01-44b6-a447-e93560ba8e1d',
+        'TICKET_CREADO',
+        'PUSH',
+        'dueno1@negocio.pe',
+        'Nuevo cliente en cola',
+        'Carlos Prueba se unió a la cola de Sucursal Central.',
+        'ENVIADO'
+    ),
+    (
+        'f0000000-0000-0000-0000-000000000002',
+        'a0000000-0000-0000-0000-000000000001',
+        '576f173c-4c01-44b6-a447-e93560ba8e1d',
+        'COMPRA_CONFIRMADA',
+        'EMAIL',
+        'dueno1@negocio.pe',
+        'Compra de stock confirmada',
+        'Ingreso de mercadería registrado en Sucursal Central.',
+        'ENVIADO'
+    )
+ON CONFLICT (id) DO NOTHING;
+
 COMMIT;
 
 -- Verificación rápida

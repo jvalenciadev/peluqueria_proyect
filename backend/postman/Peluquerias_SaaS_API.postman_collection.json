@@ -48,17 +48,17 @@
     },
     {
       "key": "categoria_id",
-      "value": "",
+      "value": "a6d17aa4-5ef9-494d-8f0a-f029b83e3dd5",
       "type": "string"
     },
     {
       "key": "servicio_id",
-      "value": "",
+      "value": "16275a57-95b7-4a0b-a149-a748fe21734f",
       "type": "string"
     },
     {
       "key": "empleado_id",
-      "value": "",
+      "value": "a92b1c10-4667-430f-8a15-1dd521c62639",
       "type": "string"
     },
     {
@@ -89,6 +89,56 @@
     {
       "key": "ws_ticket",
       "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ticket_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cita_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "turno_caja_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "orden_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "categoria_producto_id",
+      "value": "fd349de2-16bb-4c55-918b-c673d58e722e",
+      "type": "string"
+    },
+    {
+      "key": "producto_id",
+      "value": "c39ca57f-00bf-4a28-b701-1e8f11f1f933",
+      "type": "string"
+    },
+    {
+      "key": "proveedor_id",
+      "value": "b80d0667-134e-4840-9a7e-f3fc7be191ba",
+      "type": "string"
+    },
+    {
+      "key": "rol_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "miembro_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "notificacion_id",
+      "value": "f0000000-0000-0000-0000-000000000001",
       "type": "string"
     }
   ],
@@ -1549,6 +1599,1549 @@
                 "v1",
                 "mail",
                 "test"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🎫 Colas & Tickets",
+      "item": [
+        {
+          "name": "Listar cola de sucursal",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/colas/establecimiento/{{establecimiento_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "colas",
+                "establecimiento",
+                "{{establecimiento_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear ticket en cola (Idempotente)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/colas/tickets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "colas",
+                "tickets"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"establecimiento_id\": \"{{establecimiento_id}}\",\n  \"empleado_id\": \"{{empleado_id}}\",\n  \"servicio_ids\": [\n    \"{{servicio_id}}\"\n  ],\n  \"nombre_invitado\": \"Carlos Prueba\",\n  \"telefono_invitado\": \"+59170000001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r?.datos?.id) pm.collectionVariables.set(\"ticket_id\", r.datos.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ver detalle ticket",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/colas/tickets/{{ticket_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "colas",
+                "tickets",
+                "{{ticket_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Llamar ticket",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/colas/tickets/{{ticket_id}}/llamar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "colas",
+                "tickets",
+                "{{ticket_id}}",
+                "llamar"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Iniciar atención",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/colas/tickets/{{ticket_id}}/iniciar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "colas",
+                "tickets",
+                "{{ticket_id}}",
+                "iniciar"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Pausar atención",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/colas/tickets/{{ticket_id}}/pausar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "colas",
+                "tickets",
+                "{{ticket_id}}",
+                "pausar"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reanudar atención",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/colas/tickets/{{ticket_id}}/reanudar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "colas",
+                "tickets",
+                "{{ticket_id}}",
+                "reanudar"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Completar atención",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/colas/tickets/{{ticket_id}}/completar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "colas",
+                "tickets",
+                "{{ticket_id}}",
+                "completar"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Marcar no asistió",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/colas/tickets/{{ticket_id}}/no-asistio",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "colas",
+                "tickets",
+                "{{ticket_id}}",
+                "no-asistio"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cancelar ticket",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/colas/tickets/{{ticket_id}}/cancelar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "colas",
+                "tickets",
+                "{{ticket_id}}",
+                "cancelar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"Cliente se retiró\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Transferir ticket a otro empleado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/colas/tickets/{{ticket_id}}/transferir",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "colas",
+                "tickets",
+                "{{ticket_id}}",
+                "transferir"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nuevo_empleado_id\": \"{{empleado_id}}\",\n  \"motivo\": \"Cambio de turno\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📅 Citas",
+      "item": [
+        {
+          "name": "Listar citas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/citas?establecimiento_id={{establecimiento_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "citas"
+              ],
+              "query": [
+                {
+                  "key": "establecimiento_id",
+                  "value": "{{establecimiento_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear cita",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/citas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "citas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"establecimiento_id\": \"{{establecimiento_id}}\",\n  \"empleado_id\": \"{{empleado_id}}\",\n  \"servicio_ids\": [\n    \"{{servicio_id}}\"\n  ],\n  \"fecha_hora_inicio\": \"2026-12-01T10:00:00-04:00\",\n  \"nombre_cliente\": \"Luis Cita\",\n  \"telefono_cliente\": \"+59170000002\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r?.datos?.id) pm.collectionVariables.set(\"cita_id\", r.datos.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reprogramar cita",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/citas/{{cita_id}}/reprogramar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "citas",
+                "{{cita_id}}",
+                "reprogramar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nueva_fecha_hora_inicio\": \"2026-12-01T11:30:00-04:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cancelar cita",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/citas/{{cita_id}}/cancelar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "citas",
+                "{{cita_id}}",
+                "cancelar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"Reprogramación solicitada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Check-in de cita a cola",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/citas/{{cita_id}}/checkin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "citas",
+                "{{cita_id}}",
+                "checkin"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "💳 Caja & Ventas (POS)",
+      "item": [
+        {
+          "name": "Abrir turno de caja (Idempotente)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/caja/apertura",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "caja",
+                "apertura"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"establecimiento_id\": \"{{establecimiento_id}}\",\n  \"monto_apertura\": \"200.00\",\n  \"observaciones\": \"Apertura turno mañana\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r?.datos?.id) pm.collectionVariables.set(\"turno_caja_id\", r.datos.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ver turno actual",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/caja/actual?establecimiento_id={{establecimiento_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "caja",
+                "actual"
+              ],
+              "query": [
+                {
+                  "key": "establecimiento_id",
+                  "value": "{{establecimiento_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cerrar turno de caja",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/caja/{{turno_caja_id}}/cierre",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "caja",
+                "{{turno_caja_id}}",
+                "cierre"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monto_cierre_real\": \"250.00\",\n  \"observaciones\": \"Cierre sin novedades\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Listar historial de turnos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/caja/turnos?establecimiento_id={{establecimiento_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "caja",
+                "turnos"
+              ],
+              "query": [
+                {
+                  "key": "establecimiento_id",
+                  "value": "{{establecimiento_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear orden de venta POS (Idempotente)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ventas/ordenes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ventas",
+                "ordenes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"establecimiento_id\": \"{{establecimiento_id}}\",\n  \"turno_caja_id\": \"{{turno_caja_id}}\",\n  \"items\": [\n    {\n      \"tipo_item\": \"SERVICIO\",\n      \"servicio_id\": \"{{servicio_id}}\",\n      \"empleado_id\": \"{{empleado_id}}\",\n      \"cantidad\": 1,\n      \"precio_unitario\": \"50.00\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r?.datos?.id) pm.collectionVariables.set(\"orden_id\", r.datos.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar órdenes de venta",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ventas/ordenes?establecimiento_id={{establecimiento_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ventas",
+                "ordenes"
+              ],
+              "query": [
+                {
+                  "key": "establecimiento_id",
+                  "value": "{{establecimiento_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ver detalle orden de venta",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ventas/ordenes/{{orden_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ventas",
+                "ordenes",
+                "{{orden_id}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📦 Inventario",
+      "item": [
+        {
+          "name": "Crear categoría de producto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventario/productos/categorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventario",
+                "productos",
+                "categorias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Ceras & Pomadas\",\n  \"descripcion\": \"Productos de estilizado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r?.datos?.id) pm.collectionVariables.set(\"categoria_producto_id\", r.datos.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar categorías de producto",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventario/productos/categorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventario",
+                "productos",
+                "categorias"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear producto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventario/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventario",
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoria_id\": \"{{categoria_producto_id}}\",\n  \"nombre\": \"Pomada Mate 100g\",\n  \"sku\": \"POM-MATE-100\",\n  \"precio_costo\": \"35.00\",\n  \"precio_venta\": \"70.00\",\n  \"controla_stock\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r?.datos?.id) pm.collectionVariables.set(\"producto_id\", r.datos.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar productos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventario/productos?establecimiento_id={{establecimiento_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventario",
+                "productos"
+              ],
+              "query": [
+                {
+                  "key": "establecimiento_id",
+                  "value": "{{establecimiento_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear proveedor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventario/proveedores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventario",
+                "proveedores"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Distribuidora Barber Pro\",\n  \"telefono\": \"+59170012345\",\n  \"nit\": \"1020304050\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r?.datos?.id) pm.collectionVariables.set(\"proveedor_id\", r.datos.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar proveedores",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventario/proveedores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventario",
+                "proveedores"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Registrar compra de stock (ENTRADA)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventario/movimientos/compras",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventario",
+                "movimientos",
+                "compras"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"establecimiento_id\": \"{{establecimiento_id}}\",\n  \"proveedor_id\": \"{{proveedor_id}}\",\n  \"numero_factura\": \"FAC-00123\",\n  \"items\": [\n    {\n      \"producto_id\": \"{{producto_id}}\",\n      \"cantidad\": 10,\n      \"costo_unitario\": \"35.00\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ajustar stock manual",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventario/movimientos/ajustes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventario",
+                "movimientos",
+                "ajustes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"establecimiento_id\": \"{{establecimiento_id}}\",\n  \"producto_id\": \"{{producto_id}}\",\n  \"tipo_movimiento\": \"AJUSTE_NEGATIVO\",\n  \"cantidad\": 1,\n  \"notas\": \"Uso interno demostración\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Consultar Kardex",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventario/movimientos/kardex?establecimiento_id={{establecimiento_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventario",
+                "movimientos",
+                "kardex"
+              ],
+              "query": [
+                {
+                  "key": "establecimiento_id",
+                  "value": "{{establecimiento_id}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔐 RBAC (Roles & Miembros)",
+      "item": [
+        {
+          "name": "Listar catálogo de permisos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/rbac/permisos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "rbac",
+                "permisos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar roles",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/rbac/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "rbac",
+                "roles"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear rol personalizado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/rbac/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "rbac",
+                "roles"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"RECEPCIONISTA\",\n  \"nombre\": \"Recepcionista\",\n  \"descripcion\": \"Gestión de citas y cola\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r?.datos?.id) pm.collectionVariables.set(\"rol_id\", r.datos.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar permisos del rol",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/rbac/roles/{{rol_id}}/permisos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "rbac",
+                "roles",
+                "{{rol_id}}",
+                "permisos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"permiso_ids\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Listar miembros del negocio",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/rbac/miembros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "rbac",
+                "miembros"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔔 Notificaciones",
+      "item": [
+        {
+          "name": "Listar mis notificaciones",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notificaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notificaciones"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Marcar notificación leída",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notificaciones/{{notificacion_id}}/leer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notificaciones",
+                "{{notificacion_id}}",
+                "leer"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Marcar todas como leídas",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notificaciones/leer-todas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notificaciones",
+                "leer-todas"
               ]
             }
           }
