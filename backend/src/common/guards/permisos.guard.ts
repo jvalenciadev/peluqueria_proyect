@@ -51,7 +51,10 @@ export class PermisosGuard implements CanActivate {
       permisosRol = JSON.parse(cached) as string[];
     } else {
       const rol = await this.prisma.roles.findFirst({
-        where: { codigo: req.rolCodigo, negocio_id: req.negocioId },
+        where: {
+          codigo: req.rolCodigo,
+          OR: [{ negocio_id: req.negocioId }, { negocio_id: null }],
+        },
         include: { rol_permisos: { include: { permisos: true } } },
       });
 

@@ -4,15 +4,16 @@ import {
   Injectable,
   PipeTransform,
 } from '@nestjs/common';
-import { validate as uuidValidate, version as uuidVersion } from 'uuid';
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 @Injectable()
 export class ParseUuidPipe implements PipeTransform<string, string> {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   transform(value: string, _metadata: ArgumentMetadata): string {
-    if (!value || !uuidValidate(value) || uuidVersion(value) !== 4) {
+    if (!value || !UUID_REGEX.test(value)) {
       throw new BadRequestException(
-        `El valor '${value}' no es un UUID v4 válido`,
+        `El valor '${value}' no es un UUID válido`,
       );
     }
     return value;

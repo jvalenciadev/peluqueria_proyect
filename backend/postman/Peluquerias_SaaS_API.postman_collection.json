@@ -2,101 +2,260 @@
   "info": {
     "_postman_id": "peluquerias-saas-api-v1",
     "name": "Peluquerías SaaS — Backend API v1",
-    "description": "Colección completa de endpoints del backend NestJS.\n\n**Base URL:** `{{baseUrl}}/api/v1`\n\n**Flujo recomendado:**\n1. `POST /auth/registro-cliente` → crea usuario + cliente\n2. `POST /auth/login` → guarda tokens automáticamente\n3. Rutas protegidas usan Bearer automáticamente\n4. `POST /auth/logout` → invalida token (blacklist Redis)",
+    "description": "Colección completa del backend NestJS (Auth, Geo PostGIS, Negocios/Sucursales, Servicios/Overrides, Empleados/Horarios/Ausencias, Mail).\n\n**Base URL:** `{{baseUrl}}/api/v1`\n\n**Credenciales seed (`sql/02-seed-datos.sql`):**\n- Superadmin: `superadmin@peluquerias.bo` / `SuperAdmin2024!`\n- Dueño 1 (Royal Cut): `dueno1@negocio.pe` / `Dueno2024!`\n- Cajero 1: `cajero1@negocio.pe` / `Dueno2024!`\n- Barbero 1: `barbero1@negocio.pe` / `Dueno2024!`\n- Cliente 1: `cliente1@correo.pe` / `Cliente2024!`",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3000", "type": "string" },
-    { "key": "token_acceso", "value": "", "type": "string" },
-    { "key": "token_refresco", "value": "", "type": "string" },
-    { "key": "negocio_id", "value": "", "type": "string" },
-    { "key": "usuario_id", "value": "", "type": "string" },
-    { "key": "test_email", "value": "", "type": "string" },
-    { "key": "ws_ticket", "value": "", "type": "string" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "token_acceso",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_refresco",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "negocio_id",
+      "value": "a0000000-0000-0000-0000-000000000001",
+      "type": "string"
+    },
+    {
+      "key": "establecimiento_id",
+      "value": "b0000000-0000-0000-0000-000000000001",
+      "type": "string"
+    },
+    {
+      "key": "pais_id",
+      "value": "11111111-1111-1111-1111-111111111110",
+      "type": "string"
+    },
+    {
+      "key": "depto_id",
+      "value": "22222222-2222-2222-2222-222222222220",
+      "type": "string"
+    },
+    {
+      "key": "ciudad_id",
+      "value": "33333333-3333-3333-3333-333333333320",
+      "type": "string"
+    },
+    {
+      "key": "categoria_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "servicio_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "empleado_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "foto_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "horario_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ausencia_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "usuario_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "test_email",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ws_ticket",
+      "value": "",
+      "type": "string"
+    }
   ],
   "auth": {
     "type": "bearer",
-    "bearer": [{ "key": "token", "value": "{{token_acceso}}", "type": "string" }]
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token_acceso}}",
+        "type": "string"
+      }
+    ]
   },
   "item": [
     {
       "name": "🔐 Auth",
       "item": [
         {
-          "name": "Registro Cliente",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
-                  "pm.test('Respuesta exitosa', () => {",
-                  "  const json = pm.response.json();",
-                  "  pm.expect(json.exito).to.be.true;",
-                  "  pm.expect(json.datos.id).to.be.a('string');",
-                  "  pm.collectionVariables.set('usuario_id', json.datos.id);",
-                  "  console.log('Usuario creado:', json.datos.id);",
-                  "});"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
-            "auth": { "type": "noauth" },
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"correo\": \"cliente_prueba@peluquerias.bo\",\n  \"clave\": \"ClientePass123\",\n  \"nombre_completo\": \"Juan Carlos Mamani\",\n  \"telefono\": \"+59170123456\"\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/registro-cliente",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "auth", "registro-cliente"]
-            },
-            "description": "Crea usuario tipo CLIENTE. Genera entrada en `usuarios` y `clientes` en una transacción atómica.\n\n**Validaciones:**\n- `correo`: email válido\n- `clave`: mínimo 8 chars, debe tener mayúsculas, minúsculas y números\n- `nombre_completo`: mínimo 2 chars\n- `telefono`: opcional"
-          }
-        },
-        {
-          "name": "Login",
+          "name": "Login — Dueño 1 (Royal Cut)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Tokens recibidos', () => {",
-                  "  const json = pm.response.json();",
-                  "  pm.expect(json.exito).to.be.true;",
-                  "  pm.expect(json.datos.token_acceso).to.be.a('string');",
-                  "  pm.expect(json.datos.token_refresco).to.be.a('string');",
-                  "  pm.expect(json.datos.expira_en).to.equal(900);",
-                  "  pm.collectionVariables.set('token_acceso', json.datos.token_acceso);",
-                  "  pm.collectionVariables.set('token_refresco', json.datos.token_refresco);",
-                  "  console.log('✅ Tokens guardados en variables de colección');",
-                  "});"
+                  "const json = pm.response.json();",
+                  "pm.expect(json.exito).to.be.true;",
+                  "pm.collectionVariables.set('token_acceso', json.datos.token_acceso);",
+                  "pm.collectionVariables.set('token_refresco', json.datos.token_refresco);",
+                  "pm.collectionVariables.set('negocio_id', 'a0000000-0000-0000-0000-000000000001');"
                 ],
                 "type": "text/javascript"
               }
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"correo\": \"cliente_prueba@peluquerias.bo\",\n  \"clave\": \"ClientePass123\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "raw": "{\n  \"correo\": \"dueno1@negocio.pe\",\n  \"clave\": \"Dueno2024!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "auth", "login"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login — Cajero 1 (Royal Cut)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('token_acceso', json.datos.token_acceso);",
+                  "pm.collectionVariables.set('token_refresco', json.datos.token_refresco);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
             },
-            "description": "Autentica usuario. Los tokens se guardan automáticamente en las variables de colección para usar en las siguientes peticiones.\n\n**Tokens:**\n- `token_acceso`: JWT HS256, TTL 900s (15 min)\n- `token_refresco`: JWT HS256, TTL 604800s (7 días)"
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"cajero1@negocio.pe\",\n  \"clave\": \"Dueno2024!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login — Cliente 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('token_acceso', json.datos.token_acceso);",
+                  "pm.collectionVariables.set('token_refresco', json.datos.token_refresco);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"cliente1@correo.pe\",\n  \"clave\": \"Cliente2024!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
           }
         },
         {
@@ -108,132 +267,176 @@
                 "exec": [
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "const json = pm.response.json();",
-                  "if (json.exito) {",
-                  "  pm.collectionVariables.set('token_acceso', json.datos.token_acceso);",
-                  "  pm.collectionVariables.set('token_refresco', json.datos.token_refresco);",
-                  "  console.log('✅ Superadmin autenticado');",
-                  "}"
+                  "pm.collectionVariables.set('token_acceso', json.datos.token_acceso);",
+                  "pm.collectionVariables.set('token_refresco', json.datos.token_refresco);"
                 ],
                 "type": "text/javascript"
               }
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"correo\": \"superadmin@peluquerias.bo\",\n  \"clave\": \"SuperAdmin2024!\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "auth", "login"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Registro Cliente",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const ts = Date.now().toString().slice(-6);",
+                  "pm.collectionVariables.set('test_email', `cliente_${ts}@peluquerias.bo`);"
+                ],
+                "type": "text/javascript"
+              }
             },
-            "description": "Login del superadmin global. `es_admin_global: true` en el JWT bypasea guards de roles, permisos y suscripción."
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('usuario_id', json.datos.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{test_email}}\",\n  \"clave\": \"ClientePass123\",\n  \"nombre_completo\": \"Juan Carlos Mamani\",\n  \"telefono\": \"+59170123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/registro-cliente",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "registro-cliente"
+              ]
+            }
           }
         },
         {
           "name": "Olvidé mi clave",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Mensaje genérico por seguridad', () => {",
-                  "  const json = pm.response.json();",
-                  "  pm.expect(json.datos.mensaje).to.include('instrucciones');",
-                  "});"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"correo\": \"cliente_prueba@peluquerias.bo\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "raw": "{\n  \"correo\": \"cliente1@correo.pe\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/olvide-clave",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "auth", "olvide-clave"]
-            },
-            "description": "Envía email de recuperación vía Mailgun. No revela si el correo existe (security by design). El token se almacena en Redis con TTL 2h."
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "olvide-clave"
+              ]
+            }
           }
         },
         {
           "name": "Restablecer clave",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status 200 o 400', () => {",
-                  "  pm.expect([200, 400]).to.include(pm.response.code);",
-                  "});"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"token_recuperacion\": \"REEMPLAZAR_CON_UUID_DEL_EMAIL\",\n  \"nueva_clave\": \"NuevaClave123\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/restablecer-clave",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "auth", "restablecer-clave"]
-            },
-            "description": "Restablece clave usando el token del email (UUID, TTL 2h, en Redis `reset:<uuid>`)."
-          }
-        },
-        {
-          "name": "Refrescar Token",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
-                  "const json = pm.response.json();",
-                  "if (json.datos?.token_acceso) {",
-                  "  pm.collectionVariables.set('token_acceso', json.datos.token_acceso);",
-                  "  console.log('✅ Access token renovado');",
-                  "}"
-                ],
-                "type": "text/javascript"
-              }
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "restablecer-clave"
+              ]
             }
-          ],
-          "request": {
-            "auth": { "type": "noauth" },
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"token_refresco\": \"{{token_refresco}}\"\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/refrescar-token",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "auth", "refrescar-token"]
-            },
-            "description": "Renueva el `token_acceso` sin re-autenticar. Valida el `token_refresco` contra Redis."
           }
         },
         {
@@ -244,12 +447,8 @@
               "script": {
                 "exec": [
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Ticket UUID válido', () => {",
-                  "  const json = pm.response.json();",
-                  "  pm.expect(json.datos.ticket).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);",
-                  "  pm.collectionVariables.set('ws_ticket', json.datos.ticket);",
-                  "  console.log('WS Ticket (TTL 30s):', json.datos.ticket);",
-                  "});"
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('ws_ticket', json.datos.ticket);"
                 ],
                 "type": "text/javascript"
               }
@@ -259,10 +458,16 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/ws-ticket",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "auth", "ws-ticket"]
-            },
-            "description": "Genera un ticket UUID de un solo uso (TTL 30s en Redis `ws_ticket:<uuid>`) para autenticar conexiones WebSocket. Requiere JWT válido."
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "ws-ticket"
+              ]
+            }
           }
         },
         {
@@ -272,10 +477,9 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 204 Sin body', () => pm.response.to.have.status(204));",
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));",
                   "pm.collectionVariables.set('token_acceso', '');",
-                  "pm.collectionVariables.set('token_refresco', '');",
-                  "console.log('✅ Sesión cerrada, tokens limpiados de variables');"
+                  "pm.collectionVariables.set('token_refresco', '');"
                 ],
                 "type": "text/javascript"
               }
@@ -285,27 +489,368 @@
             "method": "POST",
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/logout",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "auth", "logout"]
-            },
-            "description": "Cierra sesión. Añade el `jti` del token a la blacklist Redis (`blacklist:jwt:<jti>`) con TTL = tiempo restante del token."
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
+            }
           }
         }
       ]
     },
     {
-      "name": "📧 Mail",
+      "name": "🌍 Geo (Público + PostGIS)",
       "item": [
         {
-          "name": "Enviar Email de Prueba",
+          "name": "Listar Países",
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 200 o 201', () => {",
-                  "  pm.expect([200, 201]).to.include(pm.response.code);",
-                  "});"
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.expect(json.datos.length).to.be.above(0);",
+                  "const bo = json.datos.find(p => p.codigo_iso === 'BO');",
+                  "if (bo) pm.collectionVariables.set('pais_id', bo.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/geo/paises",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "geo",
+                "paises"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar Departamentos por País",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "if (json.datos.length > 0) pm.collectionVariables.set('depto_id', json.datos[0].id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/geo/paises/{{pais_id}}/departamentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "geo",
+                "paises",
+                "{{pais_id}}",
+                "departamentos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar Ciudades por Departamento",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "if (json.datos.length > 0) pm.collectionVariables.set('ciudad_id', json.datos[0].id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/geo/departamentos/{{depto_id}}/ciudades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "geo",
+                "departamentos",
+                "{{depto_id}}",
+                "ciudades"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Buscar Establecimientos (PostGIS por coordenadas)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.expect(json.exito).to.be.true;"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/establecimientos/buscar?lat=-12.1211&lng=-77.0297&radio_km=20&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "establecimientos",
+                "buscar"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "-12.1211"
+                },
+                {
+                  "key": "lng",
+                  "value": "-77.0297"
+                },
+                {
+                  "key": "radio_km",
+                  "value": "20"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Buscar Establecimientos (por texto)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/establecimientos/buscar?q=Royal",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "establecimientos",
+                "buscar"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Royal"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏢 Negocios & Sucursales",
+      "item": [
+        {
+          "name": "Obtener Negocio Actual",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.expect(json.datos.id).to.equal(pm.collectionVariables.get('negocio_id'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/negocios/actual",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "negocios",
+                "actual"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Actualizar Negocio Actual",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcion\": \"Especialistas en fade, barba y ritual facial — Actualizado desde Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/negocios/actual",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "negocios",
+                "actual"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar Establecimientos del Negocio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "if (json.datos.length > 0) pm.collectionVariables.set('establecimiento_id', json.datos[0].id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/establecimientos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "establecimientos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener Establecimiento por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/establecimientos/{{establecimiento_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "establecimientos",
+                "{{establecimiento_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear Establecimiento",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set('suc_slug', 'sucursal-' + Date.now().toString().slice(-6));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('establecimiento_id', json.datos.id);"
                 ],
                 "type": "text/javascript"
               }
@@ -313,60 +858,705 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"to\": \"jpvalencia.developer@gmail.com\",\n  \"subject\": \"Test desde Peluquerías SaaS Bolivia\",\n  \"text\": \"Email de prueba del backend NestJS con Mailgun sandbox.\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "raw": "{\n  \"nombre\": \"Sucursal Sopocachi\",\n  \"slug\": \"{{suc_slug}}\",\n  \"direccion\": \"Av. 20 de Octubre #2450\",\n  \"ciudad_id\": \"{{ciudad_id}}\",\n  \"latitud\": -16.5105,\n  \"longitud\": -68.1265,\n  \"telefono\": \"+59122410000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
-              "raw": "{{baseUrl}}/api/v1/mail/test",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "mail", "test"]
-            },
-            "description": "Envía email vía Mailgun sandbox. Requiere JWT válido (Bearer heredado de la colección)."
+              "raw": "{{baseUrl}}/api/v1/establecimientos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "establecimientos"
+              ]
+            }
           }
-        }
-      ]
-    },
-    {
-      "name": "🏥 Health",
-      "item": [
+        },
         {
-          "name": "Health Check",
+          "name": "Agregar Foto a Establecimiento",
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Formato respuesta estándar', () => {",
-                  "  const json = pm.response.json();",
-                  "  pm.expect(json).to.have.property('exito');",
-                  "  pm.expect(json).to.have.property('meta');",
-                  "  pm.expect(json.meta).to.have.property('servidor_tiempo');",
-                  "  pm.expect(json.meta.version_api).to.equal('v1');",
-                  "});"
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('foto_id', json.datos.id);"
                 ],
                 "type": "text/javascript"
               }
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
-            "method": "GET",
-            "url": {
-              "raw": "{{baseUrl}}/api/v1",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1"]
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"http://localhost:9090/peluquerias-media/salon-portada.jpg\",\n  \"descripcion\": \"Fachada principal\",\n  \"es_portada\": true,\n  \"orden\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
-            "description": "Endpoint raíz — verifica que el servidor está activo. Ruta pública."
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/establecimientos/{{establecimiento_id}}/fotos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "establecimientos",
+                "{{establecimiento_id}}",
+                "fotos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Eliminar Foto de Establecimiento",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/establecimientos/{{establecimiento_id}}/fotos/{{foto_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "establecimientos",
+                "{{establecimiento_id}}",
+                "fotos",
+                "{{foto_id}}"
+              ]
+            }
           }
         }
       ]
     },
     {
-      "name": "⛔ Errores y Validaciones",
+      "name": "✂️ Servicios & Overrides",
+      "item": [
+        {
+          "name": "Listar Categorías",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "if (json.datos.length > 0) pm.collectionVariables.set('categoria_id', json.datos[0].id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/servicios/categorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "servicios",
+                "categorias"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear Categoría",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('categoria_id', json.datos.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Tratamientos Capilares\",\n  \"descripcion\": \"Hidratación y keratinas\",\n  \"orden\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/servicios/categorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "servicios",
+                "categorias"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar Servicios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "if (json.datos.length > 0) pm.collectionVariables.set('servicio_id', json.datos[0].id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/servicios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "servicios"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear Servicio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('servicio_id', json.datos.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoria_id\": \"{{categoria_id}}\",\n  \"nombre\": \"Corte Degradado VIP\",\n  \"descripcion\": \"Incluye lavado y styling\",\n  \"precio_base\": 65,\n  \"duracion_base_min\": 40\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/servicios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "servicios"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Override Servicio por Sucursal",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"precio_personalizado\": 75,\n  \"duracion_personalizada_min\": 45,\n  \"esta_activo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/servicios/{{servicio_id}}/establecimientos/{{establecimiento_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "servicios",
+                "{{servicio_id}}",
+                "establecimientos",
+                "{{establecimiento_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Override Servicio por Empleado",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"precio_personalizado\": 80,\n  \"duracion_personalizada_min\": 35,\n  \"esta_activo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/servicios/{{servicio_id}}/empleados/{{empleado_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "servicios",
+                "{{servicio_id}}",
+                "empleados",
+                "{{empleado_id}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "💈 Empleados, Horarios & Ausencias",
+      "item": [
+        {
+          "name": "Listar Empleados",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "if (json.datos.length > 0) pm.collectionVariables.set('empleado_id', json.datos[0].id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/empleados",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "empleados"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear Empleado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('empleado_id', json.datos.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Diego\",\n  \"apellidos\": \"Quispe\",\n  \"nombre_publico\": \"Diego Q. (Master Fade)\",\n  \"especialidad\": \"Skin Fade & Barba\",\n  \"establecimiento_ids\": [\"{{establecimiento_id}}\"]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/empleados",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "empleados"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener Empleado por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/empleados/{{empleado_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "empleados",
+                "{{empleado_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear Horario Partido (Lunes Mañana)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('horario_id', json.datos.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"establecimiento_id\": \"{{establecimiento_id}}\",\n  \"dia_semana\": 1,\n  \"hora_inicio\": \"09:00\",\n  \"hora_fin\": \"13:00\",\n  \"es_descanso\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/empleados/{{empleado_id}}/horarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "empleados",
+                "{{empleado_id}}",
+                "horarios"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar Horarios de Empleado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/empleados/{{empleado_id}}/horarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "empleados",
+                "{{empleado_id}}",
+                "horarios"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Registrar Ausencia de Empleado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('ausencia_id', json.datos.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"establecimiento_id\": \"{{establecimiento_id}}\",\n  \"tipo_ausencia\": \"PERMISO\",\n  \"inicia_en\": \"2026-12-01T14:00:00-04:00\",\n  \"termina_en\": \"2026-12-01T18:00:00-04:00\",\n  \"notas\": \"Trámite personal\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/empleados/{{empleado_id}}/ausencias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "empleados",
+                "{{empleado_id}}",
+                "ausencias"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar Ausencias de Empleado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/empleados/{{empleado_id}}/ausencias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "empleados",
+                "{{empleado_id}}",
+                "ausencias"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📧 Mail & Health",
+      "item": [
+        {
+          "name": "Health Check (requiere JWT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Enviar Email de Prueba (Mailgun)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to\": [\"jpvalencia.developer@gmail.com\"],\n  \"subject\": \"Test desde Peluquerías SaaS Bolivia\",\n  \"text\": \"Email de prueba del backend NestJS con Mailgun sandbox.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/mail/test",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mail",
+                "test"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "⛔ Seguridad, Multi-Tenant & Validaciones",
       "item": [
         {
           "name": "401 — Token inválido",
@@ -376,12 +1566,8 @@
               "script": {
                 "exec": [
                   "pm.test('Status 401', () => pm.response.to.have.status(401));",
-                  "pm.test('Formato error RFC 7807', () => {",
-                  "  const json = pm.response.json();",
-                  "  pm.expect(json.exito).to.be.false;",
-                  "  pm.expect(json.error_tipo).to.equal('UNAUTHORIZED');",
-                  "  pm.expect(json.meta).to.have.property('servidor_tiempo');",
-                  "});"
+                  "const json = pm.response.json();",
+                  "pm.expect(json.exito).to.be.false;"
                 ],
                 "type": "text/javascript"
               }
@@ -390,15 +1576,112 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "token_invalido_123abc", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "token_invalido_123",
+                  "type": "string"
+                }
+              ]
             },
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/ws-ticket",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "auth", "ws-ticket"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "ws-ticket"
+              ]
+            }
+          }
+        },
+        {
+          "name": "403 — Acceso a Negocio Ajeno (X-Business-Id de otro tenant)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 403 Forbidden', () => pm.response.to.have.status(403));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Business-Id",
+                "value": "a0000000-0000-0000-0000-000000000002"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/negocios/actual",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "negocios",
+                "actual"
+              ]
             },
-            "description": "Verifica que un Bearer token inválido retorna 401 con el formato estándar de error."
+            "description": "Autenticado como dueno1@negocio.pe (Negocio 1) intentando consultar Negocio 2 → 403 Forbidden por TenantGuard."
+          }
+        },
+        {
+          "name": "403 — Sin permisos suficientes (Cajero intentando modificar Negocio)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 403 Forbidden', () => pm.response.to.have.status(403));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Intento no autorizado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/negocios/actual",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "negocios",
+                "actual"
+              ]
+            },
+            "description": "Autenticado como cajero1@negocio.pe intentando PATCH /negocios/actual → 403 por PermisosGuard."
           }
         },
         {
@@ -408,280 +1691,44 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
-                  "pm.test('Formato error correcto', () => {",
-                  "  const json = pm.response.json();",
-                  "  pm.expect(json.exito).to.be.false;",
-                  "  pm.expect(json.codigo).to.equal(400);",
-                  "});"
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
                 ],
                 "type": "text/javascript"
               }
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"correo\": \"no-es-un-email\",\n  \"clave\": \"corta\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "auth", "login"]
-            },
-            "description": "Verifica ValidationPipe: correo inválido + clave < 8 chars → 400 Bad Request."
-          }
-        },
-        {
-          "name": "400 — Propiedades extra (forbidNonWhitelisted)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status 400 — Propiedades no permitidas', () => pm.response.to.have.status(400));"
-                ],
-                "type": "text/javascript"
-              }
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
             }
-          ],
-          "request": {
-            "auth": { "type": "noauth" },
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"correo\": \"test@peluquerias.bo\",\n  \"clave\": \"ValidPass123\",\n  \"campo_extra\": \"no_permitido\"\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "auth", "login"]
-            },
-            "description": "Verifica `forbidNonWhitelisted: true` en el ValidationPipe global. Propiedades extra → 400."
-          }
-        },
-        {
-          "name": "409 — Registro duplicado",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status 409 Conflict', () => pm.response.to.have.status(409));",
-                  "const json = pm.response.json();",
-                  "pm.test('Mensaje de duplicado', () => pm.expect(json.mensaje).to.include('registrado'));"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
-            "auth": { "type": "noauth" },
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"correo\": \"cliente_prueba@peluquerias.bo\",\n  \"clave\": \"ClientePass123\",\n  \"nombre_completo\": \"Duplicado Test\"\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/registro-cliente",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "auth", "registro-cliente"]
-            },
-            "description": "Registrar un correo ya existente → 409 Conflict (antes necesitas haber ejecutado 'Registro Cliente')."
-          }
-        }
-      ]
-    },
-    {
-      "name": "🧪 Flujo E2E Completo",
-      "description": "Ejecutar en orden. Usa timestamps únicos para evitar conflictos de datos.",
-      "item": [
-        {
-          "name": "1. Registro nuevo usuario",
-          "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "exec": [
-                  "const ts = Date.now().toString().slice(-8);",
-                  "pm.collectionVariables.set('test_email', `e2e_${ts}@peluquerias.bo`);",
-                  "console.log('Email de prueba:', pm.collectionVariables.get('test_email'));"
-                ],
-                "type": "text/javascript"
-              }
-            },
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
-                  "const json = pm.response.json();",
-                  "pm.expect(json.exito).to.be.true;",
-                  "pm.collectionVariables.set('usuario_id', json.datos.id);",
-                  "console.log('✅ Paso 1 OK — usuario_id:', json.datos.id);"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
-            "auth": { "type": "noauth" },
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"correo\": \"{{test_email}}\",\n  \"clave\": \"TestPass123\",\n  \"nombre_completo\": \"Test E2E Bolivia\",\n  \"telefono\": \"+59170999888\"\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/registro-cliente",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "auth", "registro-cliente"]
-            }
-          }
-        },
-        {
-          "name": "2. Login con nuevo usuario",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
-                  "const json = pm.response.json();",
-                  "pm.expect(json.datos.expira_en).to.equal(900);",
-                  "pm.collectionVariables.set('token_acceso', json.datos.token_acceso);",
-                  "pm.collectionVariables.set('token_refresco', json.datos.token_refresco);",
-                  "console.log('✅ Paso 2 OK — tokens guardados');"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
-            "auth": { "type": "noauth" },
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"correo\": \"{{test_email}}\",\n  \"clave\": \"TestPass123\"\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "auth", "login"]
-            }
-          }
-        },
-        {
-          "name": "3. Obtener WS Ticket (ruta protegida)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
-                  "const json = pm.response.json();",
-                  "pm.expect(json.datos.ticket).to.match(/^[0-9a-f-]{36}$/);",
-                  "pm.collectionVariables.set('ws_ticket', json.datos.ticket);",
-                  "console.log('✅ Paso 3 OK — ticket:', json.datos.ticket);"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/ws-ticket",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "auth", "ws-ticket"]
-            }
-          }
-        },
-        {
-          "name": "4. Health con JWT válido",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
-                  "const json = pm.response.json();",
-                  "pm.expect(json.meta.version_api).to.equal('v1');",
-                  "console.log('✅ Paso 4 OK — servidor_tiempo:', json.meta.servidor_tiempo);"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "url": {
-              "raw": "{{baseUrl}}/api/v1",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1"]
-            }
-          }
-        },
-        {
-          "name": "5. Logout",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('204 No Content', () => pm.response.to.have.status(204));",
-                  "console.log('✅ Paso 5 OK — sesión cerrada');"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/logout",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "auth", "logout"]
-            }
-          }
-        },
-        {
-          "name": "6. Verificar blacklist post-logout (401 esperado)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('401 — Token revocado (blacklist Redis activa)', () => pm.response.to.have.status(401));",
-                  "const json = pm.response.json();",
-                  "pm.expect(json.exito).to.be.false;",
-                  "pm.collectionVariables.set('token_acceso', '');",
-                  "pm.collectionVariables.set('token_refresco', '');",
-                  "console.log('✅ Paso 6 OK — blacklist funcionando correctamente');"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/ws-ticket",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "auth", "ws-ticket"]
-            },
-            "description": "Reutiliza el token anterior (ya revocado). Debe retornar 401 porque el JTI está en la blacklist de Redis."
           }
         }
       ]

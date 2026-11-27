@@ -4,7 +4,7 @@ import {
   OnModuleDestroy,
   OnModuleInit,
 } from '@nestjs/common';
-import { PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 import { rlsStorage } from './rls.context';
 
 @Injectable()
@@ -49,52 +49,29 @@ export class PrismaService
     const ctx = rlsStorage.getStore();
 
     return this.$transaction(async (tx) => {
-      if (ctx?.usuarioId) {
-        await tx.$executeRawUnsafe(
-          `SET LOCAL app.usuario_actual_id = '${ctx.usuarioId}'`,
-        );
-      }
-      if (ctx?.negocioId) {
-        await tx.$executeRawUnsafe(
-          `SET LOCAL app.negocio_actual_id = '${ctx.negocioId}'`,
-        );
-      }
-      await tx.$executeRawUnsafe(
-        `SET LOCAL app.es_admin_global = '${ctx?.esAdminGlobal ? 'true' : 'false'}'`,
-      );
+      await tx.$executeRaw(Prisma.sql`
+        SELECT
+          set_config('app.usuario_actual_id', ${ctx?.usuarioId ?? ''}, true),
+          set_config('app.negocio_actual_id', ${ctx?.negocioId ?? ''}, true),
+          set_config('app.es_admin_global', ${ctx?.esAdminGlobal ? 'true' : 'false'}, true)
+      `);
 
       return fn(tx);
     });
   }
 
   /**
-   * Ejecuta una query raw con RLS aplicado.
-   * Útil para queries ad-hoc que necesiten el contexto multi-tenant.
+   * Configura variables RLS en la sesión actual de forma parametrizada.
    */
   async setRlsVars(): Promise<void> {
     const ctx = rlsStorage.getStore();
     if (!ctx) return;
 
-    const queries: Promise<unknown>[] = [];
-    if (ctx.usuarioId) {
-      queries.push(
-        this.$executeRawUnsafe(
-          `SET app.usuario_actual_id = '${ctx.usuarioId}'`,
-        ),
-      );
-    }
-    if (ctx.negocioId) {
-      queries.push(
-        this.$executeRawUnsafe(
-          `SET app.negocio_actual_id = '${ctx.negocioId}'`,
-        ),
-      );
-    }
-    queries.push(
-      this.$executeRawUnsafe(
-        `SET app.es_admin_global = '${ctx.esAdminGlobal ? 'true' : 'false'}'`,
-      ),
-    );
-    await Promise.all(queries);
+    await this.$executeRaw(Prisma.sql`
+      SELECT
+        set_config('app.usuario_actual_id', ${ctx.usuarioId ?? ''}, false),
+        set_config('app.negocio_actual_id', ${ctx.negocioId ?? ''}, false),
+        set_config('app.es_admin_global', ${ctx.esAdminGlobal ? 'true' : 'false'}, false)
+    `);
   }
 }

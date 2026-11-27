@@ -21,9 +21,21 @@ import { RedisModule } from './common/redis/redis.module';
 // Negocio
 import { MailModule } from './mail/mail.module';
 import { AuthModule } from './auth/auth.module';
+import { GeoModule } from './geo/geo.module';
+import { NegociosModule } from './negocios/negocios.module';
+import { ServiciosModule } from './servicios/servicios.module';
+import { EmpleadosModule } from './empleados/empleados.module';
+import { ColasModule } from './colas/colas.module';
+import { CitasModule } from './citas/citas.module';
+import { WorkersModule } from './workers/workers.module';
+import { NotificacionesModule } from './notificaciones/notificaciones.module';
+import { VentasModule } from './ventas/ventas.module';
+import { InventarioModule } from './inventario/inventario.module';
+import { RbacModule } from './rbac/rbac.module';
 
 // Guards globales
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
+import { TenantGuard } from './common/guards/tenant.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 import { PermisosGuard } from './common/guards/permisos.guard';
 
@@ -31,7 +43,6 @@ import { PermisosGuard } from './common/guards/permisos.guard';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 import { RlsInterceptor } from './common/interceptors/rls.interceptor';
-import { TenantInterceptor } from './common/interceptors/tenant.interceptor';
 
 // Filters globales
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
@@ -71,21 +82,32 @@ import { AppService } from './app.service';
     // ── Dominio ─────────────────────────────────────────────────────────────
     MailModule,
     AuthModule,
+    GeoModule,
+    NegociosModule,
+    ServiciosModule,
+    EmpleadosModule,
+    ColasModule,
+    CitasModule,
+    WorkersModule,
+    NotificacionesModule,
+    VentasModule,
+    InventarioModule,
+    RbacModule,
   ],
   controllers: [AppController],
   providers: [
     AppService,
 
-    // ── Guards globales (orden importa: JWT → Roles → Permisos) ─────────────
+    // ── Guards globales (orden estricto: JWT → Tenant → Roles → Permisos) ───
     { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: TenantGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
     { provide: APP_GUARD, useClass: PermisosGuard },
 
-    // ── Interceptors globales (orden: Logging → Transform → RLS → Tenant) ──
+    // ── Interceptors globales (orden: Logging → Transform → RLS) ──────────
     { provide: APP_INTERCEPTOR, useClass: LoggingInterceptor },
     { provide: APP_INTERCEPTOR, useClass: TransformInterceptor },
     { provide: APP_INTERCEPTOR, useClass: RlsInterceptor },
-    { provide: APP_INTERCEPTOR, useClass: TenantInterceptor },
 
     // ── Filters globales (orden: Prisma → Http, el último declarado tiene prioridad) ─
     { provide: APP_FILTER, useClass: HttpExceptionFilter },

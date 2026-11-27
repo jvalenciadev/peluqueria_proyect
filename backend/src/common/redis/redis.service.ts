@@ -66,4 +66,17 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
   async expire(key: string, ttlSeconds: number): Promise<void> {
     await this.client.expire(key, ttlSeconds);
   }
+
+  async publish(channel: string, message: string): Promise<number> {
+    return this.client.publish(channel, message);
+  }
+
+  createSubscriber(): Redis {
+    const url = this.config.get<string>('redis.url') ?? 'redis://localhost:6379';
+    return new Redis(url, {
+      lazyConnect: false,
+      enableReadyCheck: true,
+      maxRetriesPerRequest: 3,
+    });
+  }
 }
