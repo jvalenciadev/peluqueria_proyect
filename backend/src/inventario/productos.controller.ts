@@ -2,13 +2,14 @@ import {
   Controller,
   Get,
   Post,
+  Put,
   Delete,
   Body,
   Param,
   Query,
 } from '@nestjs/common';
 import { InventarioService } from './inventario.service';
-import { CrearCategoriaProductoDto, CrearProductoDto } from './dto/producto.dto';
+import { CrearCategoriaProductoDto, CrearProductoDto, ActualizarProductoDto, ActualizarCategoriaProductoDto } from './dto/producto.dto';
 import { NegocioId } from '../common/decorators/negocio-id.decorator';
 import { Roles } from '../common/decorators/roles.decorator';
 import { ParseUuidPipe } from '../common/pipes/parse-uuid.pipe';
@@ -32,6 +33,25 @@ export class ProductosController {
     return this.inventarioService.listarCategorias(negocioId);
   }
 
+  @Put('categorias/:id')
+  @Roles('DUENO', 'ADMIN', 'ENCARGADO_SUCURSAL')
+  async actualizarCategoria(
+    @NegocioId() negocioId: string,
+    @Param('id', ParseUuidPipe) id: string,
+    @Body() dto: ActualizarCategoriaProductoDto,
+  ) {
+    return this.inventarioService.actualizarCategoria(negocioId, id, dto);
+  }
+
+  @Delete('categorias/:id')
+  @Roles('DUENO', 'ADMIN')
+  async eliminarCategoria(
+    @NegocioId() negocioId: string,
+    @Param('id', ParseUuidPipe) id: string,
+  ) {
+    return this.inventarioService.eliminarCategoria(negocioId, id);
+  }
+
   @Post()
   @Roles('DUENO', 'ADMIN', 'ENCARGADO_SUCURSAL')
   async crear(
@@ -52,6 +72,24 @@ export class ProductosController {
       establecimientoId,
       categoriaId,
     );
+  }
+
+  @Get(':id')
+  async obtener(
+    @NegocioId() negocioId: string,
+    @Param('id', ParseUuidPipe) id: string,
+  ) {
+    return this.inventarioService.obtenerProducto(negocioId, id);
+  }
+
+  @Put(':id')
+  @Roles('DUENO', 'ADMIN', 'ENCARGADO_SUCURSAL')
+  async actualizar(
+    @NegocioId() negocioId: string,
+    @Param('id', ParseUuidPipe) id: string,
+    @Body() dto: ActualizarProductoDto,
+  ) {
+    return this.inventarioService.actualizarProducto(negocioId, id, dto);
   }
 
   @Delete(':id')

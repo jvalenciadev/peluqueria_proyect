@@ -42,6 +42,16 @@ export class SuscripcionesController {
     return this.svc.cancelarSuscripcion(negocioId);
   }
 
+  /** POST /api/v1/saas/suscribir → alias semántico para suscribir a un plan */
+  @Post('suscribir')
+  @Roles('DUENO')
+  async suscribir(
+    @NegocioId() negocioId: string,
+    @Body() dto: CambiarPlanDto,
+  ) {
+    return this.svc.cambiarPlan(negocioId, dto);
+  }
+
   @Public()
   @Post('webhook-pago')
   async webhookPago(

@@ -25,6 +25,17 @@ export class CrearRolDto {
   permiso_ids?: string[];
 }
 
+export class ActualizarRolDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  nombre?: string;
+
+  @IsOptional()
+  @IsString()
+  descripcion?: string;
+}
+
 export class AsignarPermisosRolDto {
   @IsArray()
   @IsString({ each: true })

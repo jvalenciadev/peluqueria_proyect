@@ -712,4 +712,22 @@ export class ColasService {
       return ts;
     });
   }
+
+  async historialEstadosTicket(negocioId: string, ticketId: string) {
+    return this.prisma.withRls(async (tx) => {
+      const ticket = await tx.tickets_cola.findFirst({
+        where: { id: ticketId, negocio_id: negocioId },
+        select: { id: true },
+      });
+      if (!ticket) throw new NotFoundException('Ticket no encontrado');
+
+      return tx.historial_estados_ticket.findMany({
+        where: { ticket_id: ticketId, negocio_id: negocioId },
+        include: {
+          usuarios: { select: { id: true, nombre_completo: true } },
+        },
+        orderBy: { cambiado_en: 'asc' },
+      });
+    });
+  }
 }

@@ -8,6 +8,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
   UseGuards,
 } from '@nestjs/common';
@@ -172,5 +173,67 @@ export class EmpleadosController {
     @Param('ausenciaId', ParseUuidPipe) ausenciaId: string,
   ): Promise<void> {
     await this.horariosService.eliminarAusencia(negocioId, id, ausenciaId);
+  }
+
+  // ─── Sucursales del empleado ─────────────────────────────────────────────
+
+  /** GET /api/v1/empleados/:id/sucursales */
+  @Permisos('empleado.ver')
+  @Get(':id/sucursales')
+  listarSucursales(
+    @NegocioId() negocioId: string,
+    @Param('id', ParseUuidPipe) id: string,
+  ) {
+    return this.empleadosService.listarSucursales(negocioId, id);
+  }
+
+  /** POST /api/v1/empleados/:id/sucursales */
+  @UseGuards(SuscripcionGuard)
+  @Permisos('empleado.gestionar')
+  @Post(':id/sucursales')
+  @HttpCode(HttpStatus.CREATED)
+  asignarSucursal(
+    @NegocioId() negocioId: string,
+    @Param('id', ParseUuidPipe) id: string,
+    @Body('establecimiento_id', ParseUuidPipe) establecimientoId: string,
+  ) {
+    return this.empleadosService.asignarSucursal(negocioId, id, establecimientoId);
+  }
+
+  /** DELETE /api/v1/empleados/:id/sucursales/:estabId */
+  @UseGuards(SuscripcionGuard)
+  @Permisos('empleado.gestionar')
+  @Delete(':id/sucursales/:estabId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async removerSucursal(
+    @NegocioId() negocioId: string,
+    @Param('id', ParseUuidPipe) id: string,
+    @Param('estabId', ParseUuidPipe) estabId: string,
+  ): Promise<void> {
+    await this.empleadosService.removerSucursal(negocioId, id, estabId);
+  }
+
+  /** PUT /api/v1/empleados/:id/disponibilidad-cola (alias doc) */
+  @UseGuards(SuscripcionGuard)
+  @Permisos('cola.disponibilidad_propia')
+  @Put(':id/disponibilidad-cola')
+  cambiarDisponibilidadColaV2(
+    @NegocioId() negocioId: string,
+    @Param('id', ParseUuidPipe) id: string,
+    @Body('disponible_para_cola') disponible: boolean,
+  ) {
+    return this.empleadosService.cambiarDisponibilidadCola(negocioId, id, Boolean(disponible));
+  }
+
+  /** PUT /api/v1/empleados/:id (alias del PATCH, requerido por doc) */
+  @UseGuards(SuscripcionGuard)
+  @Permisos('empleado.gestionar')
+  @Put(':id')
+  actualizarV2(
+    @NegocioId() negocioId: string,
+    @Param('id', ParseUuidPipe) id: string,
+    @Body() dto: UpdateEmpleadoDto,
+  ) {
+    return this.empleadosService.actualizar(negocioId, id, dto);
   }
 }

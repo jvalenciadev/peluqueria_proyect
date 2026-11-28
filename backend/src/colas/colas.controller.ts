@@ -203,4 +203,14 @@ export class ColasController {
   ) {
     return this.colasService.agregarServicioTicket(negocioId, id, dto.servicio_id);
   }
+
+  /** GET /api/v1/colas/tickets/:id/historial-estados */
+  @Permisos('cola.ver')
+  @Get('tickets/:id/historial-estados')
+  historialEstados(
+    @NegocioId() negocioId: string,
+    @Param('id', ParseUuidPipe) id: string,
+  ) {
+    return this.colasService.historialEstadosTicket(negocioId, id);
+  }
 }

@@ -4,12 +4,16 @@ import {
   Post,
   Put,
   Patch,
+  Delete,
   Body,
   Param,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { RbacService } from './rbac.service';
 import {
   CrearRolDto,
+  ActualizarRolDto,
   AsignarPermisosRolDto,
   AsignarMiembroDto,
   ActualizarMiembroDto,
@@ -41,6 +45,23 @@ export class RbacController {
     return this.rbacService.crearRol(negocioId, dto);
   }
 
+  @Put('roles/:id')
+  async actualizarRol(
+    @NegocioId() negocioId: string,
+    @Param('id', ParseUuidPipe) rolId: string,
+    @Body() dto: ActualizarRolDto,
+  ) {
+    return this.rbacService.actualizarRol(negocioId, rolId, dto);
+  }
+
+  @Get('roles/:id/permisos')
+  async obtenerPermisosRol(
+    @NegocioId() negocioId: string,
+    @Param('id', ParseUuidPipe) rolId: string,
+  ) {
+    return this.rbacService.obtenerPermisosRol(negocioId, rolId);
+  }
+
   @Put('roles/:id/permisos')
   async actualizarPermisosRol(
     @NegocioId() negocioId: string,
@@ -70,5 +91,14 @@ export class RbacController {
     @Body() dto: ActualizarMiembroDto,
   ) {
     return this.rbacService.actualizarMiembro(negocioId, miembroId, dto);
+  }
+
+  @Delete('miembros/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async eliminarMiembro(
+    @NegocioId() negocioId: string,
+    @Param('id', ParseUuidPipe) miembroId: string,
+  ): Promise<void> {
+    await this.rbacService.eliminarMiembro(negocioId, miembroId);
   }
 }

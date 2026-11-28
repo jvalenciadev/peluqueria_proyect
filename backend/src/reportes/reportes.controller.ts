@@ -89,4 +89,14 @@ export class ReportesController {
   ) {
     return this.reportesService.rentabilidadServicios(negocioId, establecimientoId, desde, hasta);
   }
+
+  @Get('rendimiento-barberos')
+  async rendimientoBarberos(
+    @NegocioId() negocioId: string,
+    @Query('establecimiento_id') establecimientoId?: string,
+    @Query('desde') desde?: string,
+    @Query('hasta') hasta?: string,
+  ) {
+    return this.reportesService.rendimientoBarberos(negocioId, establecimientoId, desde, hasta);
+  }
 }

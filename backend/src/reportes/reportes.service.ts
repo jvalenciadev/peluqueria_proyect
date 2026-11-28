@@ -247,4 +247,73 @@ export class ReportesService {
       }));
     });
   }
+
+  async rendimientoBarberos(
+    negocioId: string,
+    establecimientoId?: string,
+    desde?: string,
+    hasta?: string,
+  ) {
+    const fechaDesde = desde ? new Date(desde) : new Date(Date.now() - 30 * 86_400_000);
+    const fechaHasta = hasta ? new Date(hasta) : new Date();
+
+    return this.prisma.withRls(async (tx) => {
+      const whereTicket: Prisma.tickets_colaWhereInput = {
+        negocio_id: negocioId,
+        estado: 'COMPLETADO',
+        fecha_cola: { gte: fechaDesde, lte: fechaHasta },
+        ...(establecimientoId ? { establecimiento_id: establecimientoId } : {}),
+      };
+
+      const [ticketsPorEmpleado, ingresosPorEmpleado] = await Promise.all([
+        tx.tickets_cola.groupBy({
+          by: ['empleado_id'],
+          where: whereTicket,
+          _count: { id: true },
+        }),
+        tx.detalle_ordenes_venta.groupBy({
+          by: ['empleado_id'],
+          where: {
+            negocio_id: negocioId,
+            empleado_id: { not: null },
+            ordenes_venta: {
+              estado_pago: 'EXITOSO',
+              creado_en: { gte: fechaDesde, lte: fechaHasta },
+              ...(establecimientoId ? { establecimiento_id: establecimientoId } : {}),
+            },
+          },
+          _sum: { subtotal_linea: true },
+          _count: { id: true },
+        }),
+      ]);
+
+      const empIds = [
+        ...new Set([
+          ...ticketsPorEmpleado.map((t) => t.empleado_id),
+          ...ingresosPorEmpleado.map((i) => i.empleado_id).filter((id): id is string => Boolean(id)),
+        ]),
+      ];
+
+      const empleados = await tx.empleados.findMany({
+        where: { id: { in: empIds }, negocio_id: negocioId },
+        select: { id: true, nombre_publico: true, url_foto: true },
+      });
+
+      const empMap = new Map(empleados.map((e) => [e.id, e]));
+      const ticketMap = new Map(ticketsPorEmpleado.map((t) => [t.empleado_id, t._count.id]));
+      const ingresosMap = new Map(
+        ingresosPorEmpleado
+          .filter((i): i is typeof i & { empleado_id: string } => Boolean(i.empleado_id))
+          .map((i) => [i.empleado_id, { total: i._sum.subtotal_linea ?? 0, items: i._count.id }]),
+      );
+
+      return empIds.map((empId) => ({
+        empleado: empMap.get(empId) ?? { id: empId, nombre_publico: 'Desconocido', url_foto: null },
+        tickets_completados: ticketMap.get(empId) ?? 0,
+        items_vendidos: ingresosMap.get(empId)?.items ?? 0,
+        ingresos_generados: ingresosMap.get(empId)?.total ?? 0,
+        periodo: { desde: fechaDesde, hasta: fechaHasta },
+      }));
+    });
+  }
 }

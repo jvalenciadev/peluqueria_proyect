@@ -5,7 +5,12 @@ import {
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../common/prisma/prisma.service';
-import { CrearCategoriaProductoDto, CrearProductoDto } from './dto/producto.dto';
+import {
+  CrearCategoriaProductoDto,
+  ActualizarCategoriaProductoDto,
+  CrearProductoDto,
+  ActualizarProductoDto,
+} from './dto/producto.dto';
 import { CrearProveedorDto } from './dto/proveedor.dto';
 import {
   RegistrarCompraDto,
@@ -38,6 +43,44 @@ export class InventarioService {
         orderBy: [{ orden: 'asc' }, { nombre: 'asc' }],
       }),
     );
+  }
+
+  async actualizarCategoria(
+    negocioId: string,
+    id: string,
+    dto: ActualizarCategoriaProductoDto,
+  ) {
+    return this.prisma.withRls(async (tx) => {
+      const cat = await tx.categorias_producto.findFirst({
+        where: { id, negocio_id: negocioId, eliminado_en: null },
+        select: { id: true },
+      });
+      if (!cat) throw new NotFoundException('Categoría de producto no encontrada');
+
+      return tx.categorias_producto.update({
+        where: { id },
+        data: {
+          ...(dto.nombre !== undefined ? { nombre: dto.nombre } : {}),
+          ...(dto.descripcion !== undefined ? { descripcion: dto.descripcion } : {}),
+          actualizado_en: new Date(),
+        },
+      });
+    });
+  }
+
+  async eliminarCategoria(negocioId: string, id: string) {
+    return this.prisma.withRls(async (tx) => {
+      const cat = await tx.categorias_producto.findFirst({
+        where: { id, negocio_id: negocioId, eliminado_en: null },
+        select: { id: true },
+      });
+      if (!cat) throw new NotFoundException('Categoría de producto no encontrada');
+
+      return tx.categorias_producto.update({
+        where: { id },
+        data: { eliminado_en: new Date(), actualizado_en: new Date() },
+      });
+    });
   }
 
   // ── Productos ───────────────────────────────────────────────────────────
@@ -102,6 +145,64 @@ export class InventarioService {
       return tx.productos.update({
         where: { id },
         data: { eliminado_en: new Date(), esta_activo: false },
+      });
+    });
+  }
+
+  async obtenerProducto(negocioId: string, id: string) {
+    return this.prisma.withRls(async (tx) => {
+      const prod = await tx.productos.findFirst({
+        where: { id, negocio_id: negocioId, eliminado_en: null },
+        include: {
+          categorias_producto: { select: { id: true, nombre: true } },
+          inventario_establecimiento: {
+            include: { establecimientos: { select: { id: true, nombre: true } } },
+          },
+        },
+      });
+      if (!prod) throw new NotFoundException('Producto no encontrado');
+      return prod;
+    });
+  }
+
+  async actualizarProducto(
+    negocioId: string,
+    id: string,
+    dto: ActualizarProductoDto,
+  ) {
+    return this.prisma.withRls(async (tx) => {
+      const prod = await tx.productos.findFirst({
+        where: { id, negocio_id: negocioId, eliminado_en: null },
+        select: { id: true },
+      });
+      if (!prod) throw new NotFoundException('Producto no encontrado');
+
+      if (dto.categoria_id) {
+        const cat = await tx.categorias_producto.findFirst({
+          where: { id: dto.categoria_id, negocio_id: negocioId, eliminado_en: null },
+          select: { id: true },
+        });
+        if (!cat) throw new NotFoundException('Categoría de producto no encontrada');
+      }
+
+      return tx.productos.update({
+        where: { id },
+        data: {
+          ...(dto.categoria_id !== undefined ? { categoria_id: dto.categoria_id } : {}),
+          ...(dto.nombre !== undefined ? { nombre: dto.nombre } : {}),
+          ...(dto.sku !== undefined ? { sku: dto.sku } : {}),
+          ...(dto.codigo_barras !== undefined ? { codigo_barras: dto.codigo_barras } : {}),
+          ...(dto.descripcion !== undefined ? { descripcion: dto.descripcion } : {}),
+          ...(dto.precio_costo !== undefined
+            ? { precio_costo: new Prisma.Decimal(dto.precio_costo) }
+            : {}),
+          ...(dto.precio_venta !== undefined
+            ? { precio_venta: new Prisma.Decimal(dto.precio_venta) }
+            : {}),
+          ...(dto.controla_stock !== undefined ? { controla_stock: dto.controla_stock } : {}),
+          ...(dto.esta_activo !== undefined ? { esta_activo: dto.esta_activo } : {}),
+          actualizado_en: new Date(),
+        },
       });
     });
   }
@@ -324,6 +425,55 @@ export class InventarioService {
         tx.movimientos_inventario.count({ where }),
       ]);
       return { datos, total, pagina, limite };
+    });
+  }
+
+  async listarCompras(
+    negocioId: string,
+    establecimientoId?: string,
+    pagina = 1,
+    limite = 20,
+  ) {
+    const skip = (pagina - 1) * limite;
+    return this.prisma.withRls(async (tx) => {
+      const where: Prisma.compras_stockWhereInput = {
+        negocio_id: negocioId,
+        ...(establecimientoId ? { establecimiento_id: establecimientoId } : {}),
+      };
+      const [datos, total] = await Promise.all([
+        tx.compras_stock.findMany({
+          where,
+          orderBy: { creado_en: 'desc' },
+          skip,
+          take: limite,
+          include: {
+            proveedores: { select: { id: true, nombre: true } },
+            establecimientos: { select: { id: true, nombre: true } },
+            _count: { select: { detalle_compras_stock: true } },
+          },
+        }),
+        tx.compras_stock.count({ where }),
+      ]);
+      return { datos, total, pagina, limite };
+    });
+  }
+
+  async obtenerCompra(negocioId: string, id: string) {
+    return this.prisma.withRls(async (tx) => {
+      const compra = await tx.compras_stock.findFirst({
+        where: { id, negocio_id: negocioId },
+        include: {
+          proveedores: { select: { id: true, nombre: true, telefono: true } },
+          establecimientos: { select: { id: true, nombre: true } },
+          detalle_compras_stock: {
+            include: {
+              productos: { select: { id: true, nombre: true, sku: true } },
+            },
+          },
+        },
+      });
+      if (!compra) throw new NotFoundException('Compra no encontrada');
+      return compra;
     });
   }
 }

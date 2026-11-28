@@ -3,6 +3,7 @@ import {
   Get,
   Post,
   Body,
+  Param,
   Query,
   ParseIntPipe,
   DefaultValuePipe,
@@ -27,6 +28,26 @@ export class ComprasController {
     @Body() dto: RegistrarCompraDto,
   ) {
     return this.inventarioService.registrarCompra(negocioId, usuario.sub, dto);
+  }
+
+  @Get('compras')
+  @Roles('DUENO', 'ADMIN', 'ENCARGADO_SUCURSAL', 'CAJERO')
+  async listarCompras(
+    @NegocioId() negocioId: string,
+    @Query('establecimiento_id') establecimientoId?: string,
+    @Query('pagina', new DefaultValuePipe(1), ParseIntPipe) pagina = 1,
+    @Query('limite', new DefaultValuePipe(20), ParseIntPipe) limite = 20,
+  ) {
+    return this.inventarioService.listarCompras(negocioId, establecimientoId, pagina, Math.min(limite, 50));
+  }
+
+  @Get('compras/:id')
+  @Roles('DUENO', 'ADMIN', 'ENCARGADO_SUCURSAL', 'CAJERO')
+  async obtenerCompra(
+    @NegocioId() negocioId: string,
+    @Param('id', ParseUuidPipe) id: string,
+  ) {
+    return this.inventarioService.obtenerCompra(negocioId, id);
   }
 
   @Post('ajustes')

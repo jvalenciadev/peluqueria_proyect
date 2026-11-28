@@ -109,4 +109,17 @@ export class SuperadminController {
   ) {
     return this.svc.actualizarPlanSaas(id, dto);
   }
+
+  @Put('negocios/:id/extra-cuotas')
+  async asignarExtraCuotas(
+    @Param('id', ParseUuidPipe) negocioId: string,
+    @Body()
+    dto: {
+      extra_establecimientos?: number;
+      extra_empleados?: number;
+      extra_productos?: number;
+    },
+  ) {
+    return this.svc.asignarExtraCuotas(negocioId, dto);
+  }
 }

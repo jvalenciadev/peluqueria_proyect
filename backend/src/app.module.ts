@@ -64,6 +64,7 @@ import { IdempotencyMiddleware } from './common/middleware/idempotency.middlewar
 // App raíz
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { InfraController } from './infra/infra.controller';
 
 @Module({
   imports: [
@@ -116,7 +117,7 @@ import { AppService } from './app.service';
     AuditoriaModule,
     UsuariosModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, InfraController],
   providers: [
     AppService,
 

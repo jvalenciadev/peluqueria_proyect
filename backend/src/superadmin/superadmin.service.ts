@@ -200,4 +200,36 @@ export class SuperadminService {
       },
     });
   }
+
+  async asignarExtraCuotas(
+    negocioId: string,
+    dto: {
+      extra_establecimientos?: number;
+      extra_empleados?: number;
+      extra_productos?: number;
+    },
+  ) {
+    const sub = await this.prisma.suscripciones_negocio.findFirst({
+      where: { negocio_id: negocioId },
+      orderBy: { creado_en: 'desc' },
+      select: { id: true },
+    });
+    if (!sub) throw new NotFoundException('Suscripción del negocio no encontrada');
+
+    return this.prisma.suscripciones_negocio.update({
+      where: { id: sub.id },
+      data: {
+        ...(dto.extra_establecimientos !== undefined
+          ? { extra_establecimientos: dto.extra_establecimientos }
+          : {}),
+        ...(dto.extra_empleados !== undefined
+          ? { extra_empleados: dto.extra_empleados }
+          : {}),
+        ...(dto.extra_productos !== undefined
+          ? { extra_productos: dto.extra_productos }
+          : {}),
+        actualizado_en: new Date(),
+      },
+    });
+  }
 }

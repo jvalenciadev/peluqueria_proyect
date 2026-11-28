@@ -8,6 +8,7 @@ import { PrismaService } from '../common/prisma/prisma.service';
 import { RedisService } from '../common/redis/redis.service';
 import {
   CrearRolDto,
+  ActualizarRolDto,
   AsignarPermisosRolDto,
   AsignarMiembroDto,
   ActualizarMiembroDto,
@@ -82,6 +83,47 @@ export class RbacService {
         where: { id: rol.id },
         include: { rol_permisos: { include: { permisos: true } } },
       });
+    });
+  }
+
+  async actualizarRol(negocioId: string, rolId: string, dto: ActualizarRolDto) {
+    return this.prisma.withRls(async (tx) => {
+      const encontrado = await tx.roles.findFirst({
+        where: { id: rolId, negocio_id: negocioId },
+      });
+      if (!encontrado) {
+        throw new NotFoundException('Rol no encontrado o es un rol de sistema inmutable');
+      }
+      if (encontrado.es_sistema) {
+        throw new ForbiddenException('No se pueden modificar roles del sistema');
+      }
+
+      return tx.roles.update({
+        where: { id: rolId },
+        data: {
+          ...(dto.nombre !== undefined ? { nombre: dto.nombre } : {}),
+          ...(dto.descripcion !== undefined ? { descripcion: dto.descripcion } : {}),
+          actualizado_en: new Date(),
+        },
+      });
+    });
+  }
+
+  async obtenerPermisosRol(negocioId: string, rolId: string) {
+    return this.prisma.withRls(async (tx) => {
+      const rol = await tx.roles.findFirst({
+        where: {
+          id: rolId,
+          OR: [{ negocio_id: negocioId }, { negocio_id: null }],
+        },
+        include: {
+          rol_permisos: {
+            include: { permisos: true },
+          },
+        },
+      });
+      if (!rol) throw new NotFoundException('Rol no encontrado');
+      return rol.rol_permisos.map((rp) => rp.permisos);
     });
   }
 
@@ -203,6 +245,18 @@ export class RbacService {
           actualizado_en: new Date(),
         },
       });
+    });
+  }
+
+  async eliminarMiembro(negocioId: string, miembroId: string): Promise<void> {
+    await this.prisma.withRls(async (tx) => {
+      const miembro = await tx.miembros_negocio.findFirst({
+        where: { id: miembroId, negocio_id: negocioId },
+        select: { id: true },
+      });
+      if (!miembro) throw new NotFoundException('Miembro no encontrado');
+
+      await tx.miembros_negocio.delete({ where: { id: miembroId } });
     });
   }
 }
