@@ -228,4 +228,74 @@ export class CitasService {
 
     return { cita, ticket };
   }
+
+  async obtenerPorId(negocioId: string, id: string) {
+    return this.prisma.withRls(async (tx) => {
+      const cita = await tx.citas_programadas.findFirst({
+        where: { id, negocio_id: negocioId },
+        include: {
+          empleados: { select: { id: true, nombre_publico: true } },
+          establecimientos: { select: { id: true, nombre: true } },
+          clientes: {
+            select: {
+              id: true,
+              usuarios: { select: { nombre_completo: true, telefono: true } },
+            },
+          },
+        },
+      });
+      if (!cita) throw new NotFoundException('Cita no encontrada');
+      return cita;
+    });
+  }
+
+  async obtenerDisponibilidad(
+    negocioId: string,
+    establecimientoId: string,
+    empleadoId: string,
+    fecha: string,
+  ) {
+    const inicioDia = new Date(`${fecha}T00:00:00-04:00`);
+    const finDia = new Date(inicioDia.getTime() + 24 * 60 * 60_000);
+    const diaSemana = inicioDia.getUTCDay();
+
+    return this.prisma.withRls(async (tx) => {
+      const [horarios, citas, ausencias] = await Promise.all([
+        tx.horarios_empleado.findMany({
+          where: {
+            negocio_id: negocioId,
+            establecimiento_id: establecimientoId,
+            empleado_id: empleadoId,
+            dia_semana: diaSemana,
+            esta_activo: true,
+            es_descanso: false,
+          },
+          orderBy: { hora_inicio: 'asc' },
+        }),
+        tx.citas_programadas.findMany({
+          where: {
+            negocio_id: negocioId,
+            empleado_id: empleadoId,
+            estado: { in: ['PENDIENTE', 'CONFIRMADA', 'EN_RECEPCION'] },
+            inicio_programado: { lt: finDia },
+            fin_programado: { gt: inicioDia },
+          },
+          select: { inicio_programado: true, fin_programado: true },
+          orderBy: { inicio_programado: 'asc' },
+        }),
+        tx.ausencias_empleado.findMany({
+          where: {
+            negocio_id: negocioId,
+            empleado_id: empleadoId,
+            esta_aprobado: true,
+            inicia_en: { lt: finDia },
+            termina_en: { gt: inicioDia },
+          },
+          select: { inicia_en: true, termina_en: true },
+        }),
+      ]);
+
+      return { fecha, establecimiento_id: establecimientoId, empleado_id: empleadoId, horarios, citas_ocupadas: citas, ausencias };
+    });
+  }
 }

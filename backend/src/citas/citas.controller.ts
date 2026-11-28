@@ -82,4 +82,31 @@ export class CitasController {
   ) {
     return this.citasService.checkin(negocioId, id, user.sub, dto);
   }
+
+  /** GET /api/v1/citas/disponibilidad?establecimiento_id=&empleado_id=&fecha=YYYY-MM-DD */
+  @Permisos('cita.ver')
+  @Get('disponibilidad')
+  disponibilidad(
+    @NegocioId() negocioId: string,
+    @Query('establecimiento_id', ParseUuidPipe) establecimientoId: string,
+    @Query('empleado_id', ParseUuidPipe) empleadoId: string,
+    @Query('fecha') fecha: string,
+  ) {
+    return this.citasService.obtenerDisponibilidad(
+      negocioId,
+      establecimientoId,
+      empleadoId,
+      fecha || new Date().toISOString().slice(0, 10),
+    );
+  }
+
+  /** GET /api/v1/citas/:id */
+  @Permisos('cita.ver')
+  @Get(':id')
+  obtenerPorId(
+    @NegocioId() negocioId: string,
+    @Param('id', ParseUuidPipe) id: string,
+  ) {
+    return this.citasService.obtenerPorId(negocioId, id);
+  }
 }

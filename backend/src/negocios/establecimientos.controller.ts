@@ -17,6 +17,7 @@ import { ParseUuidPipe } from '../common/pipes/parse-uuid.pipe';
 import { CreateEstablecimientoDto } from './dto/create-establecimiento.dto';
 import { CreateFotoEstablecimientoDto } from './dto/create-foto-establecimiento.dto';
 import { UpdateEstablecimientoDto } from './dto/update-establecimiento.dto';
+import { CrearFeriadoDto } from './dto/crear-feriado.dto';
 import { EstablecimientosService } from './establecimientos.service';
 
 @Controller('establecimientos')
@@ -102,5 +103,50 @@ export class EstablecimientosController {
     @Param('fotoId', ParseUuidPipe) fotoId: string,
   ): Promise<void> {
     await this.establecimientosService.eliminarFoto(negocioId, id, fotoId);
+  }
+
+  /** GET /api/v1/establecimientos/:id/horarios */
+  @Permisos('establecimiento.ver')
+  @Get(':id/horarios')
+  horarios(
+    @NegocioId() negocioId: string,
+    @Param('id', ParseUuidPipe) id: string,
+  ) {
+    return this.establecimientosService.obtenerHorarios(negocioId, id);
+  }
+
+  /** GET /api/v1/establecimientos/:id/feriados */
+  @Permisos('establecimiento.ver')
+  @Get(':id/feriados')
+  listarFeriados(
+    @NegocioId() negocioId: string,
+    @Param('id', ParseUuidPipe) id: string,
+  ) {
+    return this.establecimientosService.listarFeriados(negocioId, id);
+  }
+
+  /** POST /api/v1/establecimientos/:id/feriados */
+  @UseGuards(SuscripcionGuard)
+  @Permisos('establecimiento.gestionar')
+  @Post(':id/feriados')
+  @HttpCode(HttpStatus.CREATED)
+  crearFeriado(
+    @NegocioId() negocioId: string,
+    @Param('id', ParseUuidPipe) id: string,
+    @Body() dto: CrearFeriadoDto,
+  ) {
+    return this.establecimientosService.crearFeriado(negocioId, id, dto);
+  }
+
+  /** DELETE /api/v1/establecimientos/feriados/:feriadoId */
+  @UseGuards(SuscripcionGuard)
+  @Permisos('establecimiento.gestionar')
+  @Delete('feriados/:feriadoId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async eliminarFeriado(
+    @NegocioId() negocioId: string,
+    @Param('feriadoId', ParseUuidPipe) feriadoId: string,
+  ): Promise<void> {
+    await this.establecimientosService.eliminarFeriado(negocioId, feriadoId);
   }
 }

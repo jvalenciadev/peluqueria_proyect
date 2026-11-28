@@ -159,6 +159,30 @@
     {
       "key": "departamento_id",
       "value": ""
+    },
+    {
+      "key": "feriado_id",
+      "value": ""
+    },
+    {
+      "key": "gasto_id",
+      "value": ""
+    },
+    {
+      "key": "regla_id",
+      "value": ""
+    },
+    {
+      "key": "canje_id",
+      "value": ""
+    },
+    {
+      "key": "comentario_id",
+      "value": ""
+    },
+    {
+      "key": "suscripcion_id",
+      "value": ""
     }
   ],
   "auth": {
@@ -567,6 +591,70 @@
                 "auth",
                 "logout"
               ]
+            }
+          }
+        },
+        {
+          "name": "Registrar token FCM dispositivo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dispositivos/registrar-token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dispositivos",
+                "registrar-token"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token_push\": \"fcm-token-demo-123\",\n  \"plataforma\": \"ANDROID\",\n  \"modelo_dispositivo\": \"Pixel 8\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Remover token FCM dispositivo",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dispositivos/remover-token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dispositivos",
+                "remover-token"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token_push\": \"fcm-token-demo-123\"\n}"
             }
           }
         }
@@ -1125,6 +1213,130 @@
                 "{{establecimiento_id}}",
                 "fotos",
                 "{{foto_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener horarios del establecimiento",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/establecimientos/{{establecimiento_id}}/horarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "establecimientos",
+                "{{establecimiento_id}}",
+                "horarios"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar feriados del establecimiento",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/establecimientos/{{establecimiento_id}}/feriados",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "establecimientos",
+                "{{establecimiento_id}}",
+                "feriados"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear feriado en establecimiento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/establecimientos/{{establecimiento_id}}/feriados",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "establecimientos",
+                "{{establecimiento_id}}",
+                "feriados"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha_feriado\": \"2026-12-25\",\n  \"nombre\": \"Navidad\",\n  \"esta_cerrado\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Eliminar feriado",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/establecimientos/feriados/{{feriado_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "establecimientos",
+                "feriados",
+                "{{feriado_id}}"
               ]
             }
           }
@@ -1714,6 +1926,24 @@
               ]
             }
           }
+        },
+        {
+          "name": "Métricas de proceso (/metrics)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/metrics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "metrics"
+              ]
+            }
+          }
         }
       ]
     },
@@ -2130,6 +2360,95 @@
               ]
             }
           }
+        },
+        {
+          "name": "Pantalla de turnos TV (Público)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/colas/establecimiento/{{establecimiento_id}}/pantalla-turnos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "colas",
+                "establecimiento",
+                "{{establecimiento_id}}",
+                "pantalla-turnos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar servicios del ticket",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/colas/tickets/{{ticket_id}}/servicios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "colas",
+                "tickets",
+                "{{ticket_id}}",
+                "servicios"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Agregar servicio extra a ticket",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/colas/tickets/{{ticket_id}}/servicios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "colas",
+                "tickets",
+                "{{ticket_id}}",
+                "servicios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"servicio_id\": \"{{servicio_id}}\"\n}"
+            }
+          }
         }
       ]
     },
@@ -2344,6 +2663,76 @@
                   "language": "json"
                 }
               }
+            }
+          }
+        },
+        {
+          "name": "Disponibilidad de citas del empleado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/citas/disponibilidad?establecimiento_id={{establecimiento_id}}&empleado_id={{empleado_id}}&fecha=2026-12-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "citas",
+                "disponibilidad"
+              ],
+              "query": [
+                {
+                  "key": "establecimiento_id",
+                  "value": "{{establecimiento_id}}"
+                },
+                {
+                  "key": "empleado_id",
+                  "value": "{{empleado_id}}"
+                },
+                {
+                  "key": "fecha",
+                  "value": "2026-12-01"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detalle de cita por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/citas/{{cita_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "citas",
+                "{{cita_id}}"
+              ]
             }
           }
         }
@@ -2703,6 +3092,132 @@
                 "ordenes",
                 "{{orden_id}}",
                 "pagos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Anular orden de venta (reversa stock)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ventas/ordenes/{{orden_id}}/anular",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ventas",
+                "ordenes",
+                "{{orden_id}}",
+                "anular"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Registrar gasto de establecimiento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gastos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gastos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"establecimiento_id\": \"{{establecimiento_id}}\",\n  \"categoria\": \"INSUMOS\",\n  \"monto\": 45,\n  \"descripcion\": \"Compra de cuchillas y alcohol\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Listar gastos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gastos?establecimiento_id={{establecimiento_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gastos"
+              ],
+              "query": [
+                {
+                  "key": "establecimiento_id",
+                  "value": "{{establecimiento_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Eliminar gasto",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gastos/{{gasto_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gastos",
+                "{{gasto_id}}"
               ]
             }
           }
@@ -3937,6 +4452,93 @@
               ]
             }
           }
+        },
+        {
+          "name": "Actualizar regla de fidelidad",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/fidelidad/reglas/{{regla_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "fidelidad",
+                "reglas",
+                "{{regla_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Cliente Frecuente VIP\",\n  \"servicios_requeridos\": 5,\n  \"porcentaje_descuento\": \"15.00\",\n  \"dias_vigencia\": 60,\n  \"aplica_cualquier_estab\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Listar reembolsos SaaS pendientes (Superadmin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/fidelidad/reembolsos-pendientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "fidelidad",
+                "reembolsos-pendientes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Marcar reembolso SaaS pagado (Superadmin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/fidelidad/reembolsos/{{canje_id}}/marcar-pagado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "fidelidad",
+                "reembolsos",
+                "{{canje_id}}",
+                "marcar-pagado"
+              ]
+            }
+          }
         }
       ]
     },
@@ -4186,6 +4788,99 @@
               ]
             }
           }
+        },
+        {
+          "name": "Listar comentarios de publicación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/social/publicaciones/{{publicacion_id}}/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "social",
+                "publicaciones",
+                "{{publicacion_id}}",
+                "comentarios"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Eliminar mi comentario",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/social/comentarios/{{comentario_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "social",
+                "comentarios",
+                "{{comentario_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Seguir / dejar de seguir establecimiento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/social/establecimientos/{{establecimiento_id}}/seguir",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "social",
+                "establecimientos",
+                "{{establecimiento_id}}",
+                "seguir"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar seguidores del establecimiento",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/social/establecimientos/{{establecimiento_id}}/seguidores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "social",
+                "establecimientos",
+                "{{establecimiento_id}}",
+                "seguidores"
+              ]
+            }
+          }
         }
       ]
     },
@@ -4275,6 +4970,146 @@
               ]
             }
           }
+        },
+        {
+          "name": "Dashboard diario del negocio",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reportes/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reportes",
+                "dashboard"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ventas por periodo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reportes/ventas-periodo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reportes",
+                "ventas-periodo"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Estadísticas de duración de servicios",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reportes/duracion-servicios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reportes",
+                "duracion-servicios"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Horas pico de atención",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reportes/horas-pico",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reportes",
+                "horas-pico"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Rentabilidad por servicio",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reportes/rentabilidad-servicios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reportes",
+                "rentabilidad-servicios"
+              ]
+            }
+          }
         }
       ]
     },
@@ -4353,6 +5188,62 @@
                 "suscripciones",
                 "pagos"
               ]
+            }
+          }
+        },
+        {
+          "name": "Cancelar suscripción actual",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "X-Business-Id",
+                "value": "{{negocio_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/suscripciones/cancelar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "suscripciones",
+                "cancelar"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Webhook de pago SaaS",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/suscripciones/webhook-pago",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "suscripciones",
+                "webhook-pago"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"negocio_id\": \"{{negocio_id}}\",\n  \"suscripcion_id\": \"{{suscripcion_id}}\",\n  \"monto\": 29,\n  \"moneda\": \"USD\",\n  \"referencia_pasarela\": \"ch_demo_123\",\n  \"pasarela\": \"STRIPE\"\n}"
             }
           }
         }
@@ -4673,6 +5564,73 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nombre\": \"San Isidro\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Superadmin — Crear plan SaaS",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/superadmin/saas/planes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "saas",
+                "planes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"ENTERPRISE\",\n  \"nombre\": \"Plan Enterprise\",\n  \"precio_mensual\": 99,\n  \"precio_anual\": 990,\n  \"moneda\": \"USD\",\n  \"max_establecimientos\": 20,\n  \"max_empleados\": 100\n}"
+            }
+          }
+        },
+        {
+          "name": "Superadmin — Actualizar plan SaaS",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_acceso}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/superadmin/saas/planes/{{plan_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "superadmin",
+                "saas",
+                "planes",
+                "{{plan_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"precio_mensual\": 89,\n  \"esta_activo\": true\n}"
             }
           }
         }

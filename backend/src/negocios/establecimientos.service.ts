@@ -8,6 +8,7 @@ import { PrismaService } from '../common/prisma/prisma.service';
 import { CreateEstablecimientoDto } from './dto/create-establecimiento.dto';
 import { CreateFotoEstablecimientoDto } from './dto/create-foto-establecimiento.dto';
 import { UpdateEstablecimientoDto } from './dto/update-establecimiento.dto';
+import { CrearFeriadoDto } from './dto/crear-feriado.dto';
 
 @Injectable()
 export class EstablecimientosService {
@@ -228,6 +229,69 @@ export class EstablecimientosService {
       }
 
       await tx.fotos_establecimiento.delete({ where: { id: fotoId } });
+    });
+  }
+
+  async obtenerHorarios(negocioId: string, establecimientoId: string) {
+    return this.prisma.withRls(async (tx) => {
+      const est = await tx.establecimientos.findFirst({
+        where: { id: establecimientoId, negocio_id: negocioId, eliminado_en: null },
+        select: { id: true, nombre: true, zona_horaria: true },
+      });
+      if (!est) throw new NotFoundException('Establecimiento no encontrado');
+
+      const horarios = await tx.horarios_empleado.findMany({
+        where: { establecimiento_id: establecimientoId, negocio_id: negocioId, esta_activo: true },
+        orderBy: [{ dia_semana: 'asc' }, { hora_inicio: 'asc' }],
+        include: {
+          empleados: { select: { id: true, nombre_publico: true } },
+        },
+      });
+      return { establecimiento: est, horarios };
+    });
+  }
+
+  async listarFeriados(negocioId: string, establecimientoId: string) {
+    return this.prisma.withRls((tx) =>
+      tx.feriados_establecimiento.findMany({
+        where: { negocio_id: negocioId, establecimiento_id: establecimientoId },
+        orderBy: { fecha_feriado: 'asc' },
+      }),
+    );
+  }
+
+  async crearFeriado(
+    negocioId: string,
+    establecimientoId: string,
+    dto: CrearFeriadoDto,
+  ) {
+    return this.prisma.withRls(async (tx) => {
+      const est = await tx.establecimientos.findFirst({
+        where: { id: establecimientoId, negocio_id: negocioId, eliminado_en: null },
+        select: { id: true },
+      });
+      if (!est) throw new NotFoundException('Establecimiento no encontrado');
+
+      return tx.feriados_establecimiento.create({
+        data: {
+          negocio_id: negocioId,
+          establecimiento_id: establecimientoId,
+          fecha_feriado: new Date(dto.fecha_feriado),
+          nombre: dto.nombre,
+          esta_cerrado: dto.esta_cerrado ?? true,
+        },
+      });
+    });
+  }
+
+  async eliminarFeriado(negocioId: string, feriadoId: string): Promise<void> {
+    await this.prisma.withRls(async (tx) => {
+      const fer = await tx.feriados_establecimiento.findFirst({
+        where: { id: feriadoId, negocio_id: negocioId },
+        select: { id: true },
+      });
+      if (!fer) throw new NotFoundException('Feriado no encontrado');
+      await tx.feriados_establecimiento.delete({ where: { id: feriadoId } });
     });
   }
 }

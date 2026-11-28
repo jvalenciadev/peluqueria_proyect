@@ -20,6 +20,7 @@ import {
   CrearCiudadDto,
   ActualizarCiudadDto,
 } from './dto/geo-superadmin.dto';
+import { CrearPlanSaasDto, ActualizarPlanSaasDto } from './dto/plan-saas.dto';
 import { Roles } from '../common/decorators/roles.decorator';
 import { ParseUuidPipe } from '../common/pipes/parse-uuid.pipe';
 
@@ -94,5 +95,18 @@ export class SuperadminController {
     @Body() dto: ActualizarCiudadDto,
   ) {
     return this.svc.actualizarCiudad(id, dto);
+  }
+
+  @Post('saas/planes')
+  async crearPlanSaas(@Body() dto: CrearPlanSaasDto) {
+    return this.svc.crearPlanSaas(dto);
+  }
+
+  @Put('saas/planes/:id')
+  async actualizarPlanSaas(
+    @Param('id', ParseUuidPipe) id: string,
+    @Body() dto: ActualizarPlanSaasDto,
+  ) {
+    return this.svc.actualizarPlanSaas(id, dto);
   }
 }

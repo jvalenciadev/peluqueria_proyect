@@ -73,4 +73,14 @@ export class OrdenesController {
   ) {
     return this.ventasService.listarPagosOrden(negocioId, id);
   }
+
+  @Post(':id/anular')
+  @Roles('DUENO', 'ADMIN', 'ENCARGADO_SUCURSAL')
+  async anular(
+    @NegocioId() negocioId: string,
+    @CurrentUser() usuario: AuthenticatedRequestUser,
+    @Param('id', ParseUuidPipe) id: string,
+  ) {
+    return this.ventasService.anularOrden(negocioId, usuario.sub, id);
+  }
 }

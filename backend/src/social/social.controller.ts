@@ -108,4 +108,37 @@ export class SocialController {
   ): Promise<void> {
     await this.socialService.eliminarPublicacion(negocioId, id);
   }
+
+  @Public()
+  @Get('publicaciones/:id/comentarios')
+  async listarComentarios(
+    @Param('id', ParseUuidPipe) id: string,
+    @Query('pagina', new DefaultValuePipe(1), ParseIntPipe) pagina = 1,
+    @Query('limite', new DefaultValuePipe(20), ParseIntPipe) limite = 20,
+  ) {
+    return this.socialService.listarComentarios(id, pagina, Math.min(limite, 50));
+  }
+
+  @Delete('comentarios/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async eliminarComentario(
+    @Param('id', ParseUuidPipe) id: string,
+    @CurrentUser() usuario: AuthenticatedRequestUser,
+  ): Promise<void> {
+    await this.socialService.eliminarComentario(id, usuario.sub);
+  }
+
+  @Post('establecimientos/:id/seguir')
+  async seguirEstablecimiento(
+    @Param('id', ParseUuidPipe) establecimientoId: string,
+    @CurrentUser() usuario: AuthenticatedRequestUser,
+  ) {
+    return this.socialService.toggleSeguirEstablecimiento(usuario.sub, establecimientoId);
+  }
+
+  @Public()
+  @Get('establecimientos/:id/seguidores')
+  async listarSeguidores(@Param('id', ParseUuidPipe) establecimientoId: string) {
+    return this.socialService.listarSeguidoresEstablecimiento(establecimientoId);
+  }
 }

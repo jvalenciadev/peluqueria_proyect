@@ -1,4 +1,4 @@
-import { Controller, Get, Patch, Body } from '@nestjs/common';
+import { Controller, Get, Patch, Post, Body } from '@nestjs/common';
 import { SuscripcionesService } from './suscripciones.service';
 import { CambiarPlanDto } from './dto/suscripciones.dto';
 import { Public } from '../common/decorators/public.decorator';
@@ -34,5 +34,27 @@ export class SuscripcionesController {
   @Roles('DUENO', 'ADMIN', 'CONTADOR')
   async pagos(@NegocioId() negocioId: string) {
     return this.svc.listarPagos(negocioId);
+  }
+
+  @Post('cancelar')
+  @Roles('DUENO')
+  async cancelar(@NegocioId() negocioId: string) {
+    return this.svc.cancelarSuscripcion(negocioId);
+  }
+
+  @Public()
+  @Post('webhook-pago')
+  async webhookPago(
+    @Body()
+    payload: {
+      negocio_id: string;
+      suscripcion_id: string;
+      monto: number;
+      moneda?: string;
+      referencia_pasarela: string;
+      pasarela?: string;
+    },
+  ) {
+    return this.svc.procesarWebhookPago(payload);
   }
 }

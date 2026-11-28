@@ -264,4 +264,65 @@ export class VentasService {
       });
     });
   }
+
+  async anularOrden(negocioId: string, usuarioId: string, ordenId: string) {
+    return this.prisma.withRls(async (tx) => {
+      const orden = await tx.ordenes_venta.findFirst({
+        where: { id: ordenId, negocio_id: negocioId },
+        include: { detalle_ordenes_venta: true },
+      });
+      if (!orden) throw new NotFoundException('Orden de venta no encontrada');
+      if (orden.estado_pago === 'REEMBOLSADO') {
+        throw new BadRequestException('La orden ya fue anulada/reembolsada');
+      }
+
+      for (const item of orden.detalle_ordenes_venta) {
+        if (item.tipo_item === 'PRODUCTO' && item.producto_id) {
+          const prod = await tx.productos.findUnique({
+            where: { id: item.producto_id },
+            select: { controla_stock: true },
+          });
+          if (prod?.controla_stock) {
+            const inv = await tx.inventario_establecimiento.findUnique({
+              where: {
+                establecimiento_id_producto_id: {
+                  establecimiento_id: orden.establecimiento_id,
+                  producto_id: item.producto_id,
+                },
+              },
+            });
+            if (inv) {
+              const nuevoStock = inv.stock_actual + item.cantidad;
+              await tx.inventario_establecimiento.update({
+                where: { id: inv.id },
+                data: { stock_actual: nuevoStock, actualizado_en: new Date() },
+              });
+              await tx.movimientos_inventario.create({
+                data: {
+                  negocio_id: negocioId,
+                  establecimiento_id: orden.establecimiento_id,
+                  producto_id: item.producto_id,
+                  tipo_movimiento: 'DEVOLUCION',
+                  cantidad: item.cantidad,
+                  stock_resultante: nuevoStock,
+                  usuario_id: usuarioId,
+                  notas: `Anulación orden ${orden.numero_comprobante}`,
+                },
+              });
+            }
+          }
+        }
+      }
+
+      await tx.pagos_clientes.updateMany({
+        where: { orden_id: ordenId, negocio_id: negocioId },
+        data: { estado_pago: 'REEMBOLSADO' },
+      });
+
+      return tx.ordenes_venta.update({
+        where: { id: ordenId },
+        data: { estado_pago: 'REEMBOLSADO' },
+      });
+    });
+  }
 }

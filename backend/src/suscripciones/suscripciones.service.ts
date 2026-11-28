@@ -1,4 +1,5 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { CambiarPlanDto } from './dto/suscripciones.dto';
 
@@ -58,5 +59,67 @@ export class SuscripcionesService {
         orderBy: { creado_en: 'desc' },
       }),
     );
+  }
+
+  async cancelarSuscripcion(negocioId: string) {
+    return this.prisma.withRls(async (tx) => {
+      const actual = await tx.suscripciones_negocio.findFirst({
+        where: { negocio_id: negocioId },
+        orderBy: { creado_en: 'desc' },
+      });
+      if (!actual) throw new NotFoundException('Suscripción no encontrada');
+
+      return tx.suscripciones_negocio.update({
+        where: { id: actual.id },
+        data: {
+          estado: 'CANCELADA',
+          cancelar_al_final_periodo: true,
+          actualizado_en: new Date(),
+        },
+      });
+    });
+  }
+
+  async procesarWebhookPago(payload: {
+    negocio_id: string;
+    suscripcion_id: string;
+    monto: number;
+    moneda?: string;
+    referencia_pasarela: string;
+    pasarela?: string;
+  }) {
+    if (!payload.negocio_id || !payload.suscripcion_id || !payload.monto) {
+      throw new BadRequestException('Payload de webhook incompleto');
+    }
+
+    const ahora = new Date();
+    const fin = new Date(ahora.getTime() + 30 * 86_400_000);
+
+    const pago = await this.prisma.pagos_saas.create({
+      data: {
+        negocio_id: payload.negocio_id,
+        suscripcion_id: payload.suscripcion_id,
+        monto: new Prisma.Decimal(payload.monto),
+        moneda: payload.moneda ?? 'USD',
+        pasarela: payload.pasarela ?? 'STRIPE',
+        id_transaccion_pasarela: payload.referencia_pasarela,
+        estado_pago: 'EXITOSO',
+        pagado_en: ahora,
+        inicio_periodo_facturado: ahora,
+        fin_periodo_facturado: fin,
+      },
+    });
+
+    await this.prisma.suscripciones_negocio.update({
+      where: { id: payload.suscripcion_id },
+      data: {
+        estado: 'ACTIVA',
+        inicio_periodo_actual: ahora,
+        fin_periodo_actual: fin,
+        actualizado_en: ahora,
+      },
+    });
+
+    return { recibido: true, pago_id: pago.id };
   }
 }

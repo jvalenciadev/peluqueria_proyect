@@ -194,4 +194,86 @@ export class SocialService {
       });
     });
   }
+
+  async listarComentarios(publicacionId: string, pagina = 1, limite = 20) {
+    const skip = (pagina - 1) * limite;
+    const where = { publicacion_id: publicacionId, eliminado_en: null, estado_moderacion: 'APROBADO' as const };
+    const [datos, total] = await Promise.all([
+      this.prisma.comentarios_publicacion.findMany({
+        where,
+        orderBy: { creado_en: 'asc' },
+        skip,
+        take: limite,
+        include: {
+          usuarios: { select: { id: true, nombre_completo: true, url_avatar: true } },
+        },
+      }),
+      this.prisma.comentarios_publicacion.count({ where }),
+    ]);
+    return { datos, total, pagina, limite };
+  }
+
+  async eliminarComentario(comentarioId: string, usuarioId: string): Promise<void> {
+    const com = await this.prisma.comentarios_publicacion.findFirst({
+      where: { id: comentarioId, usuario_id: usuarioId, eliminado_en: null },
+      select: { id: true, publicacion_id: true },
+    });
+    if (!com) throw new NotFoundException('Comentario no encontrado');
+
+    await this.prisma.$transaction([
+      this.prisma.comentarios_publicacion.update({
+        where: { id: comentarioId },
+        data: { eliminado_en: new Date(), actualizado_en: new Date() },
+      }),
+      this.prisma.publicaciones.update({
+        where: { id: com.publicacion_id },
+        data: { conteo_comentarios: { decrement: 1 } },
+      }),
+    ]);
+  }
+
+  async toggleSeguirEstablecimiento(usuarioId: string, establecimientoId: string) {
+    const cliente = await this.prisma.clientes.findUnique({
+      where: { usuario_id: usuarioId },
+      select: { id: true },
+    });
+    if (!cliente) throw new NotFoundException('Perfil de cliente no encontrado');
+
+    const existente = await this.prisma.seguidores_establecimiento.findFirst({
+      where: { cliente_id: cliente.id, establecimiento_id: establecimientoId },
+      select: { id: true },
+    });
+
+    if (existente) {
+      await this.prisma.seguidores_establecimiento.delete({ where: { id: existente.id } });
+      return { siguiendo: false };
+    }
+
+    await this.prisma.seguidores_establecimiento.create({
+      data: { cliente_id: cliente.id, establecimiento_id: establecimientoId },
+    });
+    return { siguiendo: true };
+  }
+
+  async listarSeguidoresEstablecimiento(establecimientoId: string) {
+    const [total, datos] = await Promise.all([
+      this.prisma.seguidores_establecimiento.count({
+        where: { establecimiento_id: establecimientoId },
+      }),
+      this.prisma.seguidores_establecimiento.findMany({
+        where: { establecimiento_id: establecimientoId },
+        take: 50,
+        orderBy: { creado_en: 'desc' },
+        include: {
+          clientes: {
+            select: {
+              id: true,
+              usuarios: { select: { nombre_completo: true, url_avatar: true } },
+            },
+          },
+        },
+      }),
+    ]);
+    return { total, datos };
+  }
 }

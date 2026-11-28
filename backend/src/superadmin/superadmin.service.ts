@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { estado_negocio, estado_suscripcion } from '@prisma/client';
+import { Prisma, estado_negocio, estado_suscripcion } from '@prisma/client';
 import { PrismaService } from '../common/prisma/prisma.service';
 import {
   CrearPaisDto,
@@ -9,6 +9,7 @@ import {
   CrearCiudadDto,
   ActualizarCiudadDto,
 } from './dto/geo-superadmin.dto';
+import { CrearPlanSaasDto, ActualizarPlanSaasDto } from './dto/plan-saas.dto';
 
 @Injectable()
 export class SuperadminService {
@@ -152,6 +153,51 @@ export class SuperadminService {
     return this.prisma.ciudades.update({
       where: { id },
       data: { nombre: dto.nombre, actualizado_en: new Date() },
+    });
+  }
+
+  async crearPlanSaas(dto: CrearPlanSaasDto) {
+    return this.prisma.planes_suscripcion.create({
+      data: {
+        codigo: dto.codigo.toUpperCase(),
+        nombre: dto.nombre,
+        descripcion: dto.descripcion ?? null,
+        precio_mensual: new Prisma.Decimal(dto.precio_mensual),
+        precio_anual: new Prisma.Decimal(dto.precio_anual),
+        moneda: (dto.moneda ?? 'USD').toUpperCase(),
+        max_establecimientos: dto.max_establecimientos,
+        max_empleados: dto.max_empleados,
+        max_productos: dto.max_productos ?? 50,
+        esta_activo: dto.esta_activo ?? true,
+      },
+    });
+  }
+
+  async actualizarPlanSaas(id: string, dto: ActualizarPlanSaasDto) {
+    const existe = await this.prisma.planes_suscripcion.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+    if (!existe) throw new NotFoundException('Plan SaaS no encontrado');
+
+    return this.prisma.planes_suscripcion.update({
+      where: { id },
+      data: {
+        ...(dto.nombre !== undefined ? { nombre: dto.nombre } : {}),
+        ...(dto.descripcion !== undefined ? { descripcion: dto.descripcion } : {}),
+        ...(dto.precio_mensual !== undefined
+          ? { precio_mensual: new Prisma.Decimal(dto.precio_mensual) }
+          : {}),
+        ...(dto.precio_anual !== undefined
+          ? { precio_anual: new Prisma.Decimal(dto.precio_anual) }
+          : {}),
+        ...(dto.max_establecimientos !== undefined
+          ? { max_establecimientos: dto.max_establecimientos }
+          : {}),
+        ...(dto.max_empleados !== undefined ? { max_empleados: dto.max_empleados } : {}),
+        ...(dto.esta_activo !== undefined ? { esta_activo: dto.esta_activo } : {}),
+        actualizado_en: new Date(),
+      },
     });
   }
 }

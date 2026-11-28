@@ -103,4 +103,148 @@ export class ReportesService {
       return inventarios.filter((i) => i.stock_actual <= i.stock_minimo);
     });
   }
+
+  async dashboard(negocioId: string, establecimientoId?: string) {
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+
+    return this.prisma.withRls(async (tx) => {
+      const filtroEstab = establecimientoId ? { establecimiento_id: establecimientoId } : {};
+      const [ventasHoy, ticketsHoy, citasHoy, stockBajo] = await Promise.all([
+        tx.ordenes_venta.aggregate({
+          where: {
+            negocio_id: negocioId,
+            estado_pago: 'EXITOSO',
+            creado_en: { gte: hoy },
+            ...filtroEstab,
+          },
+          _sum: { total_cobrado: true },
+          _count: { id: true },
+        }),
+        tx.tickets_cola.count({
+          where: { negocio_id: negocioId, creado_en: { gte: hoy }, ...filtroEstab },
+        }),
+        tx.citas_programadas.count({
+          where: { negocio_id: negocioId, inicio_programado: { gte: hoy }, ...filtroEstab },
+        }),
+        this.productosStockBajo(negocioId, establecimientoId),
+      ]);
+
+      return {
+        ventas_hoy_cantidad: ventasHoy._count.id,
+        ventas_hoy_total: ventasHoy._sum.total_cobrado ?? 0,
+        tickets_hoy: ticketsHoy,
+        citas_hoy: citasHoy,
+        productos_stock_bajo: stockBajo.length,
+      };
+    });
+  }
+
+  async ventasPeriodo(
+    negocioId: string,
+    establecimientoId?: string,
+    desde?: string,
+    hasta?: string,
+  ) {
+    const fechaDesde = desde ? new Date(desde) : new Date(Date.now() - 30 * 86_400_000);
+    const fechaHasta = hasta ? new Date(hasta) : new Date();
+
+    return this.prisma.withRls((tx) =>
+      tx.ordenes_venta.findMany({
+        where: {
+          negocio_id: negocioId,
+          estado_pago: 'EXITOSO',
+          creado_en: { gte: fechaDesde, lte: fechaHasta },
+          ...(establecimientoId ? { establecimiento_id: establecimientoId } : {}),
+        },
+        select: {
+          id: true,
+          numero_comprobante: true,
+          total_cobrado: true,
+          ganancia_bruta: true,
+          creado_en: true,
+          establecimiento_id: true,
+        },
+        orderBy: { creado_en: 'desc' },
+        take: 200,
+      }),
+    );
+  }
+
+  async duracionServicios(negocioId: string, establecimientoId?: string) {
+    return this.prisma.withRls((tx) =>
+      tx.estadisticas_duracion_servicio.findMany({
+        where: {
+          negocio_id: negocioId,
+          ...(establecimientoId ? { establecimiento_id: establecimientoId } : {}),
+        },
+        include: {
+          servicios: { select: { id: true, nombre: true } },
+          empleados: { select: { id: true, nombre_publico: true } },
+        },
+        take: 100,
+      }),
+    );
+  }
+
+  async horasPico(negocioId: string, establecimientoId?: string) {
+    const hace30d = new Date(Date.now() - 30 * 86_400_000);
+    return this.prisma.withRls(async (tx) => {
+      const tickets = await tx.tickets_cola.findMany({
+        where: {
+          negocio_id: negocioId,
+          creado_en: { gte: hace30d },
+          ...(establecimientoId ? { establecimiento_id: establecimientoId } : {}),
+        },
+        select: { creado_en: true },
+      });
+
+      const conteoPorHora = new Array<number>(24).fill(0);
+      for (const t of tickets) {
+        conteoPorHora[t.creado_en.getHours()] += 1;
+      }
+      return conteoPorHora.map((cantidad, hora) => ({ hora, cantidad }));
+    });
+  }
+
+  async rentabilidadServicios(
+    negocioId: string,
+    establecimientoId?: string,
+    desde?: string,
+    hasta?: string,
+  ) {
+    const fechaDesde = desde ? new Date(desde) : new Date(Date.now() - 30 * 86_400_000);
+    const fechaHasta = hasta ? new Date(hasta) : new Date();
+
+    return this.prisma.withRls(async (tx) => {
+      const items = await tx.detalle_ordenes_venta.groupBy({
+        by: ['servicio_id'],
+        where: {
+          negocio_id: negocioId,
+          tipo_item: 'SERVICIO',
+          servicio_id: { not: null },
+          ordenes_venta: {
+            estado_pago: 'EXITOSO',
+            creado_en: { gte: fechaDesde, lte: fechaHasta },
+            ...(establecimientoId ? { establecimiento_id: establecimientoId } : {}),
+          },
+        },
+        _sum: { subtotal_linea: true, cantidad: true },
+        orderBy: { _sum: { subtotal_linea: 'desc' } },
+      });
+
+      const servicios = await tx.servicios.findMany({
+        where: { negocio_id: negocioId },
+        select: { id: true, nombre: true },
+      });
+      const mapa = new Map(servicios.map((s) => [s.id, s.nombre]));
+
+      return items.map((i) => ({
+        servicio_id: i.servicio_id,
+        servicio_nombre: i.servicio_id ? (mapa.get(i.servicio_id) ?? 'Servicio') : 'Servicio',
+        cantidad: i._sum.cantidad ?? 0,
+        ingresos: i._sum.subtotal_linea ?? 0,
+      }));
+    });
+  }
 }

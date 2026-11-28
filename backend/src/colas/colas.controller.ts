@@ -14,10 +14,12 @@ import { Throttle } from '@nestjs/throttler';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { NegocioId } from '../common/decorators/negocio-id.decorator';
 import { Permisos } from '../common/decorators/permisos.decorator';
+import { Public } from '../common/decorators/public.decorator';
 import { SuscripcionGuard } from '../common/guards/suscripcion.guard';
 import { ParseUuidPipe } from '../common/pipes/parse-uuid.pipe';
 import type { AuthenticatedRequestUser } from '../common/types/jwt-payload.interface';
 import { ColasService } from './colas.service';
+import { AgregarServicioTicketDto } from './dto/agregar-servicio-ticket.dto';
 import { CancelarTicketDto } from './dto/cancelar-ticket.dto';
 import { CrearTicketDto } from './dto/crear-ticket.dto';
 import { TransferirTicketDto } from './dto/transferir-ticket.dto';
@@ -171,5 +173,34 @@ export class ColasController {
     @Body() dto: TransferirTicketDto,
   ) {
     return this.colasService.transferirTicket(negocioId, id, user.sub, dto);
+  }
+
+  /** GET /api/v1/colas/establecimiento/:establecimientoId/pantalla-turnos (Público TV) */
+  @Public()
+  @Get('establecimiento/:establecimientoId/pantalla-turnos')
+  pantallaTurnos(@Param('establecimientoId', ParseUuidPipe) establecimientoId: string) {
+    return this.colasService.pantallaTurnos(establecimientoId);
+  }
+
+  /** GET /api/v1/colas/tickets/:id/servicios */
+  @Permisos('cola.ver')
+  @Get('tickets/:id/servicios')
+  listarServicios(
+    @NegocioId() negocioId: string,
+    @Param('id', ParseUuidPipe) id: string,
+  ) {
+    return this.colasService.listarServiciosTicket(negocioId, id);
+  }
+
+  /** POST /api/v1/colas/tickets/:id/servicios */
+  @UseGuards(SuscripcionGuard)
+  @Permisos('cola.operar')
+  @Post('tickets/:id/servicios')
+  agregarServicio(
+    @NegocioId() negocioId: string,
+    @Param('id', ParseUuidPipe) id: string,
+    @Body() dto: AgregarServicioTicketDto,
+  ) {
+    return this.colasService.agregarServicioTicket(negocioId, id, dto.servicio_id);
   }
 }

@@ -1,9 +1,10 @@
-import { Controller, Get, Post, Body, Param } from '@nestjs/common';
+import { Controller, Get, Post, Put, Body, Param } from '@nestjs/common';
 import { FidelidadService } from './fidelidad.service';
 import { CrearReglaFidelidadDto, EmitirCuponDto } from './dto/fidelidad.dto';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { NegocioId } from '../common/decorators/negocio-id.decorator';
 import { Roles } from '../common/decorators/roles.decorator';
+import { ParseUuidPipe } from '../common/pipes/parse-uuid.pipe';
 import type { AuthenticatedRequestUser } from '../common/types/jwt-payload.interface';
 
 @Controller('fidelidad')
@@ -46,5 +47,27 @@ export class FidelidadController {
     @Param('codigo') codigo: string,
   ) {
     return this.fidelidadService.validarCupon(negocioId, codigo);
+  }
+
+  @Put('reglas/:id')
+  @Roles('DUENO', 'ADMIN')
+  async actualizarRegla(
+    @NegocioId() negocioId: string,
+    @Param('id', ParseUuidPipe) id: string,
+    @Body() dto: CrearReglaFidelidadDto,
+  ) {
+    return this.fidelidadService.actualizarRegla(negocioId, id, dto);
+  }
+
+  @Get('reembolsos-pendientes')
+  @Roles('SUPERADMIN')
+  async reembolsosPendientes() {
+    return this.fidelidadService.listarReembolsosPendientes();
+  }
+
+  @Post('reembolsos/:id/marcar-pagado')
+  @Roles('SUPERADMIN')
+  async marcarReembolsoPagado(@Param('id', ParseUuidPipe) id: string) {
+    return this.fidelidadService.marcarReembolsoPagado(id);
   }
 }

@@ -606,4 +606,110 @@ export class ColasService {
 
     return actualizado;
   }
+
+  async pantallaTurnos(establecimientoId: string) {
+    const fechaCola = this.disponibilidad.obtenerFechaColaBolivia();
+    const tickets = await this.prisma.tickets_cola.findMany({
+      where: {
+        establecimiento_id: establecimientoId,
+        fecha_cola: fechaCola,
+        estado: { in: ['LLAMADO', 'EN_ATENCION', 'ESPERANDO'] },
+      },
+      select: {
+        id: true,
+        numero_ticket: true,
+        estado: true,
+        posicion_cola: true,
+        nombre_invitado: true,
+        empleados: { select: { id: true, nombre_publico: true } },
+        clientes: {
+          select: { usuarios: { select: { nombre_completo: true } } },
+        },
+      },
+      orderBy: [{ estado: 'asc' }, { posicion_cola: 'asc' }, { creado_en: 'asc' }],
+      take: 30,
+    });
+
+    return {
+      llamados_y_en_atencion: tickets.filter((t) =>
+        ['LLAMADO', 'EN_ATENCION'].includes(t.estado),
+      ),
+      en_espera: tickets.filter((t) => t.estado === 'ESPERANDO'),
+    };
+  }
+
+  async listarServiciosTicket(negocioId: string, ticketId: string) {
+    return this.prisma.withRls(async (tx) => {
+      const ticket = await tx.tickets_cola.findFirst({
+        where: { id: ticketId, negocio_id: negocioId },
+        select: { id: true },
+      });
+      if (!ticket) throw new NotFoundException('Ticket no encontrado');
+
+      return tx.ticket_servicios.findMany({
+        where: { ticket_id: ticketId, negocio_id: negocioId },
+        include: { servicios: { select: { id: true, nombre: true } } },
+        orderBy: { orden: 'asc' },
+      });
+    });
+  }
+
+  async agregarServicioTicket(
+    negocioId: string,
+    ticketId: string,
+    servicioId: string,
+  ) {
+    return this.prisma.withRls(async (tx) => {
+      const ticket = await tx.tickets_cola.findFirst({
+        where: { id: ticketId, negocio_id: negocioId },
+        select: {
+          id: true,
+          estado: true,
+          precio_total: true,
+          duracion_total_estimada_min: true,
+        },
+      });
+      if (!ticket) throw new NotFoundException('Ticket no encontrado');
+      if (['COMPLETADO', 'CANCELADO', 'NO_ASISTIO'].includes(ticket.estado)) {
+        throw new ConflictException(
+          `No se pueden agregar servicios a un ticket ${ticket.estado}`,
+        );
+      }
+
+      const srv = await tx.servicios.findFirst({
+        where: { id: servicioId, negocio_id: negocioId, eliminado_en: null },
+        select: { id: true, precio_base: true, duracion_base_min: true },
+      });
+      if (!srv) throw new NotFoundException('Servicio no encontrado');
+
+      const ultimo = await tx.ticket_servicios.findFirst({
+        where: { ticket_id: ticketId },
+        orderBy: { orden: 'desc' },
+        select: { orden: true },
+      });
+
+      const ts = await tx.ticket_servicios.create({
+        data: {
+          negocio_id: negocioId,
+          ticket_id: ticketId,
+          servicio_id: servicioId,
+          orden: (ultimo?.orden ?? 0) + 1,
+          precio_unitario: srv.precio_base,
+          duracion_estimada_min: srv.duracion_base_min,
+        },
+      });
+
+      await tx.tickets_cola.update({
+        where: { id: ticketId },
+        data: {
+          precio_total: ticket.precio_total.add(srv.precio_base),
+          duracion_total_estimada_min:
+            ticket.duracion_total_estimada_min + srv.duracion_base_min,
+          actualizado_en: new Date(),
+        },
+      });
+
+      return ts;
+    });
+  }
 }

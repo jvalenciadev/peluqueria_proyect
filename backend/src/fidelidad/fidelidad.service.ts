@@ -87,4 +87,61 @@ export class FidelidadService {
     }
     return cupon;
   }
+
+  async actualizarRegla(
+    negocioId: string,
+    reglaId: string,
+    dto: Partial<CrearReglaFidelidadDto>,
+  ) {
+    return this.prisma.withRls(async (tx) => {
+      const regla = await tx.reglas_fidelidad.findFirst({
+        where: { id: reglaId, negocio_id: negocioId },
+        select: { id: true },
+      });
+      if (!regla) throw new NotFoundException('Regla de fidelidad no encontrada');
+
+      return tx.reglas_fidelidad.update({
+        where: { id: reglaId },
+        data: {
+          ...(dto.nombre !== undefined ? { nombre: dto.nombre } : {}),
+          ...(dto.descripcion !== undefined ? { descripcion: dto.descripcion } : {}),
+          ...(dto.servicios_requeridos !== undefined
+            ? { servicios_requeridos: dto.servicios_requeridos }
+            : {}),
+          ...(dto.porcentaje_descuento !== undefined
+            ? { porcentaje_descuento: new Prisma.Decimal(dto.porcentaje_descuento) }
+            : {}),
+          ...(dto.dias_vigencia !== undefined ? { dias_vigencia: dto.dias_vigencia } : {}),
+          ...(dto.aplica_cualquier_estab !== undefined
+            ? { aplica_cualquier_estab: dto.aplica_cualquier_estab }
+            : {}),
+          actualizado_en: new Date(),
+        },
+      });
+    });
+  }
+
+  async listarReembolsosPendientes() {
+    return this.prisma.canjes_cupon.findMany({
+      where: { requiere_reembolso_saas: true, reembolsado_saas: false },
+      orderBy: { canjeado_en: 'asc' },
+      include: {
+        negocios: { select: { id: true, nombre: true } },
+        cupones: { select: { id: true, codigo: true } },
+      },
+    });
+  }
+
+  async marcarReembolsoPagado(canjeId: string) {
+    const canje = await this.prisma.canjes_cupon.findUnique({
+      where: { id: canjeId },
+      select: { id: true },
+    });
+    if (!canje) throw new NotFoundException('Canje de cupón no encontrado');
+
+    return this.prisma.canjes_cupon.update({
+      where: { id: canjeId },
+      data: { reembolsado_saas: true },
+    });
+  }
 }
