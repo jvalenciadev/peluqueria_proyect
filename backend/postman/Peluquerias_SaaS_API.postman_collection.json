@@ -6772,7 +6772,7 @@
       "name": "📱 SMS / WhatsApp",
       "item": [
         {
-          "name": "Test Envío SMS / WhatsApp",
+          "name": "WhatsApp Template (content_sid)",
           "event": [
             {
               "listen": "test",
@@ -6780,7 +6780,8 @@
                 "exec": [
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "const j = pm.response.json();",
-                  "pm.expect(j.sid).to.be.a('string');"
+                  "pm.expect(j.sid).to.be.a('string');",
+                  "console.log('SID:', j.sid, 'Estado:', j.estado);"
                 ],
                 "type": "text/javascript"
               }
@@ -6796,7 +6797,73 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"to\": \"+59171234567\",\n  \"mensaje\": \"Hola desde Peluquerías SaaS!\",\n  \"canal\": \"whatsapp\"\n}",
+              "raw": "{\n  \"to\": \"+59162505068\",\n  \"canal\": \"whatsapp_template\",\n  \"content_sid\": \"HXa9d0fd6215858003e64aae6f151ea1e7\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sms/test",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sms",
+                "test"
+              ]
+            }
+          }
+        },
+        {
+          "name": "WhatsApp Texto Libre (sandbox)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to\": \"+59162505068\",\n  \"mensaje\": \"Hola desde Peluquerias SaaS!\",\n  \"canal\": \"whatsapp\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sms/test",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sms",
+                "test"
+              ]
+            }
+          }
+        },
+        {
+          "name": "SMS Texto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to\": \"+59162505068\",\n  \"mensaje\": \"Hola desde Peluquerias SaaS!\",\n  \"canal\": \"sms\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
