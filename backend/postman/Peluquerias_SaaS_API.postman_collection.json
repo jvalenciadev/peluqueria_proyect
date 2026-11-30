@@ -6767,6 +6767,57 @@
           }
         }
       ]
+    },
+    {
+      "name": "📱 SMS / WhatsApp",
+      "item": [
+        {
+          "name": "Test Envío SMS / WhatsApp",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.expect(j.sid).to.be.a('string');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to\": \"+59171234567\",\n  \"mensaje\": \"Hola desde Peluquerías SaaS!\",\n  \"canal\": \"whatsapp\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sms/test",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sms",
+                "test"
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }

@@ -38,6 +38,7 @@ import { ClientesModule } from './clientes/clientes.module';
 import { ComisionesModule } from './comisiones/comisiones.module';
 import { FidelidadModule } from './fidelidad/fidelidad.module';
 import { SocialModule } from './social/social.module';
+import { SmsModule } from './sms/sms.module';
 import { ReportesModule } from './reportes/reportes.module';
 import { SuscripcionesModule } from './suscripciones/suscripciones.module';
 import { SuperadminModule } from './superadmin/superadmin.module';
@@ -118,6 +119,7 @@ import { InfraController } from './infra/infra.controller';
     SuperadminModule,
     AuditoriaModule,
     UsuariosModule,
+    SmsModule,
   ],
   controllers: [AppController, InfraController],
   providers: [
