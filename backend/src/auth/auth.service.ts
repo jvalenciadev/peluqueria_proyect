@@ -1,20 +1,24 @@
 import {
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   Logger,
-  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
+import type { App } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
 import { v4 as uuidv4 } from 'uuid';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { RedisService } from '../common/redis/redis.service';
 import { MailgunService } from '../mail/mailgun.service';
+import { FIREBASE_ADMIN } from '../common/firebase/firebase-admin.module';
 import { JwtPayload } from '../common/types/jwt-payload.interface';
 import { LoginDto } from './dto/login.dto';
+import { LoginSocialDto, ProveedorSocial } from './dto/login-social.dto';
 import { RegistroClienteDto } from './dto/registro-cliente.dto';
 import { RestablecerClaveDto } from './dto/restablecer-clave.dto';
 
@@ -35,7 +39,8 @@ export class AuthService {
     private readonly config: ConfigService,
     private readonly redis: RedisService,
     private readonly mail: MailgunService,
-  ) {}
+    @Inject(FIREBASE_ADMIN) private readonly firebaseApp: App,
+  ) { }
 
   // ─── Login ───────────────────────────────────────────────────────────────────
 
@@ -161,6 +166,79 @@ export class AuthService {
 
     await this.redis.del(`reset:${dto.token_recuperacion}`);
     this.logger.log(`Clave restablecida para usuario: ${userId}`);
+  }
+
+  // ─── Login Social (Google / Facebook / Apple via Firebase) ───────────────
+
+  async loginSocial(dto: LoginSocialDto): Promise<TokenPair> {
+    // 1. Verificar el id_token con Firebase Admin (firma criptográfica)
+    let uid: string;
+    let email: string;
+    let name: string | undefined;
+    let picture: string | undefined;
+
+    try {
+      const decoded = await getAuth(this.firebaseApp).verifyIdToken(dto.id_token);
+      uid = decoded.uid;
+      email = decoded.email ?? '';
+      name = decoded.name as string | undefined;
+      picture = decoded.picture as string | undefined;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      this.logger.warn(`Error verificando id_token Firebase: ${msg}`);
+      throw new UnauthorizedException('Token social inválido o expirado');
+    }
+
+    if (!email) throw new BadRequestException('El proveedor no devolvió un correo electrónico');
+
+    // 2. Campo del proveedor en la tabla usuarios
+    const socialData =
+      dto.provider === ProveedorSocial.GOOGLE
+        ? { google_id: uid }
+        : dto.provider === ProveedorSocial.FACEBOOK
+          ? { facebook_id: uid }
+          : { apple_id: uid };
+
+    // 3. Buscar usuario: primero por provider uid, luego por correo
+    let usuario = await this.prisma.usuarios.findFirst({ where: socialData });
+
+    if (!usuario) {
+      usuario = await this.prisma.usuarios.findFirst({ where: { correo: email } });
+
+      if (usuario) {
+        // Cuenta existente con email+clave → vincular provider
+        usuario = await this.prisma.usuarios.update({
+          where: { id: usuario.id },
+          data: socialData,
+        });
+      } else {
+        // Primera vez → crear cuenta (clave_hash null: solo social)
+        usuario = await this.prisma.$transaction(async (tx) => {
+          const nuevo = await tx.usuarios.create({
+            data: {
+              correo: email,
+              nombre_completo: name ?? email.split('@')[0],
+              url_avatar: picture ?? null,
+              ...socialData,
+              esta_activo: true,
+              es_admin_global: false,
+            },
+          });
+          await tx.clientes.create({ data: { usuario_id: nuevo.id } });
+          return nuevo;
+        });
+      }
+    }
+
+    if (!usuario.esta_activo) throw new UnauthorizedException('Cuenta suspendida');
+
+    void this.prisma.usuarios.update({
+      where: { id: usuario.id },
+      data: { ultimo_acceso_en: new Date() },
+    });
+
+    this.logger.log(`Login social [${dto.provider}] uid=${uid} → usuario=${usuario.id}`);
+    return this.generarTokens(usuario.id, usuario.correo, usuario.es_admin_global ?? false);
   }
 
   // ─── WebSocket Ticket ─────────────────────────────────────────────────────

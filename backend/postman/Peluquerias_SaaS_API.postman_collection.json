@@ -264,6 +264,57 @@
           }
         },
         {
+          "name": "Login Social (Google / Facebook / Apple)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.expect(json.exito).to.be.true;",
+                  "pm.collectionVariables.set('token_acceso', json.datos.token_acceso);",
+                  "pm.collectionVariables.set('token_refresco', json.datos.token_refresco);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"provider\": \"google\",\n  \"id_token\": \"<FIREBASE_ID_TOKEN>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login-social",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login-social"
+              ]
+            }
+          }
+        },
+        {
           "name": "Login — Cajero 1 (Royal Cut)",
           "event": [
             {

@@ -6,12 +6,13 @@ import { DispositivosController } from './dispositivos.controller';
 import { AuthService } from './auth.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { JwtRefreshStrategy } from './strategies/jwt-refresh.strategy';
+import { FirebaseAdminModule } from '../common/firebase/firebase-admin.module';
 
 @Module({
   imports: [
     PassportModule.register({ defaultStrategy: 'jwt' }),
-    // JwtModule sin secret global — se configura por-firma en AuthService.generarTokens()
     JwtModule.register({}),
+    FirebaseAdminModule,
   ],
   controllers: [AuthController, DispositivosController],
   providers: [AuthService, JwtStrategy, JwtRefreshStrategy],

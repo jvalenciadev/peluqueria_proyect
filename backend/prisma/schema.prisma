@@ -1206,10 +1206,14 @@ model turnos_caja {
 model usuarios {
   id                       String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   correo                   String                     @db.VarChar(255)
-  clave_hash               String
+  clave_hash               String?
   nombre_completo          String                     @db.VarChar(150)
   telefono                 String?                    @db.VarChar(30)
   url_avatar               String?
+  /// UID del proveedor social (Google/Facebook/Apple). NULL si se registró con email+clave.
+  google_id                String?                    @unique @db.VarChar(128)
+  facebook_id              String?                    @unique @db.VarChar(128)
+  apple_id                 String?                    @unique @db.VarChar(128)
   es_admin_global          Boolean                    @default(false)
   esta_activo              Boolean                    @default(true)
   ultimo_acceso_en         DateTime?                  @db.Timestamptz(6)

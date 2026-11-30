@@ -18,6 +18,7 @@ import sentryConfig from './config/sentry.config';
 // Infraestructura global
 import { PrismaModule } from './common/prisma/prisma.module';
 import { RedisModule } from './common/redis/redis.module';
+import { FirebaseAdminModule } from './common/firebase/firebase-admin.module';
 
 // Negocio
 import { MailModule } from './mail/mail.module';
@@ -92,6 +93,7 @@ import { InfraController } from './infra/infra.controller';
     // ── Infraestructura ─────────────────────────────────────────────────────
     PrismaModule,
     RedisModule,
+    FirebaseAdminModule,
 
     // ── Dominio ─────────────────────────────────────────────────────────────
     MailModule,

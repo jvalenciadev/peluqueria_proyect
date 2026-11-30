@@ -53,6 +53,9 @@ export class UsuariosService {
       select: { clave_hash: true },
     });
     if (!usuario) throw new NotFoundException('Usuario no encontrado');
+    if (!usuario.clave_hash) {
+      throw new UnauthorizedException('Cuenta sin clave configurada (usa login social)');
+    }
 
     const valida = await bcrypt.compare(dto.clave_actual, usuario.clave_hash);
     if (!valida) throw new UnauthorizedException('Clave actual incorrecta');

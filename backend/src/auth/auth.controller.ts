@@ -13,6 +13,7 @@ import { RegistroClienteDto } from './dto/registro-cliente.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { OlvideClavDto } from './dto/olvide-clave.dto';
 import { RestablecerClaveDto } from './dto/restablecer-clave.dto';
+import { LoginSocialDto } from './dto/login-social.dto';
 import { Public } from '../common/decorators/public.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { AuthenticatedRequestUser } from '../common/types/jwt-payload.interface';
@@ -28,6 +29,15 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
+  }
+
+  /** POST /api/v1/auth/login-social — Verificación Firebase id_token (Google/Facebook/Apple) */
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('login-social')
+  @HttpCode(HttpStatus.OK)
+  loginSocial(@Body() dto: LoginSocialDto) {
+    return this.authService.loginSocial(dto);
   }
 
   /** POST /api/v1/auth/registro-cliente */
