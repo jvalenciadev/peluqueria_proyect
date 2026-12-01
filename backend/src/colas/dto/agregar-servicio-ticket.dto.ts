@@ -1,6 +1,6 @@
 import { IsUUID } from 'class-validator';
 
 export class AgregarServicioTicketDto {
-  @IsUUID('4')
+  @IsUUID('loose')
   servicio_id!: string;
 }

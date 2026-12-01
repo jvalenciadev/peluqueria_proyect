@@ -32,7 +32,7 @@ export class BuscarEstablecimientosDto {
   radio_km?: number = 10;
 
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID('loose')
   ciudad_id?: string;
 
   @IsOptional()
@@ -70,7 +70,7 @@ export class EstablecimientosCercanosDto {
 
   /** Filtrar por servicio ofrecido */
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID('loose')
   servicio_id?: string;
 
   @IsOptional()

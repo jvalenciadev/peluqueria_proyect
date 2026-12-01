@@ -55,9 +55,7 @@ export class AuthController {
   @Post('refrescar-token')
   @HttpCode(HttpStatus.OK)
   async refrescarToken(@Body() dto: RefreshTokenDto) {
-    // Verificamos el token refresh manualmente en el service
-    // (evita una estrategia Passport adicional para simplificar)
-    return this.authService.refresh({ sub: '', correo: '', es_admin_global: false, jti: dto.token_refresco });
+    return this.authService.refrescarPorToken(dto.token_refresco);
   }
 
   /** POST /api/v1/auth/logout */

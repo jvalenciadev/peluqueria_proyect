@@ -13,7 +13,7 @@ import { estado_laboral } from '@prisma/client';
 
 export class CreateEmpleadoDto {
   @IsOptional()
-  @IsUUID()
+  @IsUUID('loose')
   usuario_id?: string;
 
   @IsString()
@@ -55,6 +55,6 @@ export class CreateEmpleadoDto {
 
   @IsOptional()
   @IsArray()
-  @IsUUID('all', { each: true })
+  @IsUUID('loose', { each: true })
   establecimiento_ids?: string[];
 }

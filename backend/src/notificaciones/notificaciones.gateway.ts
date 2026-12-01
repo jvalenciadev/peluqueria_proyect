@@ -63,9 +63,9 @@ export class NotificacionesGateway
     }
   }
 
-  handleConnection(socket: Socket): void {
+  async handleConnection(socket: Socket): Promise<void> {
     try {
-      const payload = this.autenticar(socket);
+      const payload = await this.autenticar(socket);
       const establecimientoId = socket.handshake.query['establecimiento_id'];
       if (typeof establecimientoId === 'string' && establecimientoId) {
         void socket.join(`est:${establecimientoId}`);
@@ -81,9 +81,19 @@ export class NotificacionesGateway
     this.logger.log(`WS desconectado: id=${socket.id}`);
   }
 
-  private autenticar(socket: Socket): JwtWsPayload {
+  private async autenticar(socket: Socket): Promise<JwtWsPayload> {
+    const authObj = (socket.handshake.auth ?? {}) as Record<string, unknown>;
+    const wsTicket = authObj['ticket'];
+    if (typeof wsTicket === 'string' && wsTicket) {
+      const uid = await this.redis.get(`ws_ticket:${wsTicket}`);
+      if (uid) {
+        await this.redis.del(`ws_ticket:${wsTicket}`);
+        return { sub: uid };
+      }
+    }
+
     const token =
-      (socket.handshake.auth as Record<string, unknown>)['token'] ??
+      authObj['token'] ??
       socket.handshake.headers['authorization']?.toString().replace('Bearer ', '');
 
     if (!token || typeof token !== 'string') {
@@ -92,7 +102,7 @@ export class NotificacionesGateway
 
     try {
       return this.jwtService.verify<JwtWsPayload>(token, {
-        secret: this.config.get<string>('jwt.secret'),
+        secret: this.config.get<string>('jwt.accessSecret'),
       });
     } catch {
       throw new UnauthorizedException('Token inválido');

@@ -10,7 +10,7 @@ import { tipo_ausencia } from '@prisma/client';
 
 export class CreateAusenciaDto {
   @IsOptional()
-  @IsUUID()
+  @IsUUID('loose')
   establecimiento_id?: string;
 
   @IsEnum(tipo_ausencia)

@@ -116,6 +116,47 @@ export class DisponibilidadColaService {
   }
 
   /**
+   * Calcula los segundos activos reales transcurridos según docs/04-algoritmos-de-colas.md:
+   * (ahora_ts - iniciado_en) - segundos_pausados; si está PAUSADO congela en pausado_en.
+   */
+  calcularSegundosTranscurridos(
+    ticket: {
+      estado: string;
+      iniciado_en?: Date | null;
+      pausado_en?: Date | null;
+      segundos_pausados?: number | null;
+    },
+    ahora: Date = new Date(),
+  ): number {
+    if (!ticket.iniciado_en) return 0;
+    const finRefMs =
+      ticket.estado === 'PAUSADO' && ticket.pausado_en
+        ? ticket.pausado_en.getTime()
+        : ticket.estado === 'EN_ATENCION' || ticket.estado === 'PAUSADO'
+          ? ahora.getTime()
+          : ticket.iniciado_en.getTime();
+    const rawSec = Math.floor((finRefMs - ticket.iniciado_en.getTime()) / 1000);
+    return Math.max(0, rawSec - (ticket.segundos_pausados ?? 0));
+  }
+
+  /**
+   * Minutos restantes de un ticket EN_ATENCION o PAUSADO (mínimo 1 minuto).
+   */
+  calcularMinutosRestantesEnAtencion(
+    ticket: {
+      estado: string;
+      duracion_total_estimada_min: number;
+      iniciado_en?: Date | null;
+      pausado_en?: Date | null;
+      segundos_pausados?: number | null;
+    },
+    ahora: Date = new Date(),
+  ): number {
+    const transcurridoMin = this.calcularSegundosTranscurridos(ticket, ahora) / 60;
+    return Math.max(1, Math.ceil(ticket.duracion_total_estimada_min - transcurridoMin));
+  }
+
+  /**
    * Calcula la siguiente posición y ventana estimada en cola para el empleado.
    */
   async calcularPosicionYVentana(
@@ -137,14 +178,34 @@ export class DisponibilidadColaService {
         fecha_cola: fechaCola,
         estado: { in: ['ESPERANDO', 'LLAMADO', 'EN_ATENCION', 'PAUSADO'] },
       },
-      orderBy: { fin_estimado_en: 'desc' },
-      select: { id: true, fin_estimado_en: true },
+      orderBy: [{ nivel_prioridad: 'desc' }, { posicion_cola: 'asc' }, { creado_en: 'asc' }],
+      select: {
+        id: true,
+        estado: true,
+        posicion_cola: true,
+        duracion_total_estimada_min: true,
+        iniciado_en: true,
+        pausado_en: true,
+        segundos_pausados: true,
+      },
     });
 
     const ahora = new Date();
-    const ultimoFin = activos[0]?.fin_estimado_en;
-    const inicioEstimado =
-      ultimoFin && ultimoFin > ahora ? new Date(ultimoFin) : ahora;
+    let minutosAcumulados = 0;
+    let maxPos = 0;
+
+    for (const item of activos) {
+      if (item.posicion_cola && item.posicion_cola > maxPos) {
+        maxPos = item.posicion_cola;
+      }
+      if (item.estado === 'EN_ATENCION' || item.estado === 'PAUSADO') {
+        minutosAcumulados += this.calcularMinutosRestantesEnAtencion(item, ahora);
+      } else {
+        minutosAcumulados += item.duracion_total_estimada_min;
+      }
+    }
+
+    const inicioEstimado = new Date(ahora.getTime() + minutosAcumulados * 60_000);
     const finEstimado = new Date(
       inicioEstimado.getTime() + duracionMin * 60_000,
     );
@@ -158,7 +219,7 @@ export class DisponibilidadColaService {
     const numeroTicket = `T-${String(totalHoy + 1).padStart(3, '0')}`;
 
     return {
-      posicion: activos.length + 1,
+      posicion: maxPos + 1,
       inicioEstimado,
       finEstimado,
       numeroTicket,

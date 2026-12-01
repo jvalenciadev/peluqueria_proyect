@@ -12,7 +12,7 @@ import {
 } from 'class-validator';
 
 export class CreateHorarioDto {
-  @IsUUID()
+  @IsUUID('loose')
   establecimiento_id!: string;
 
   /** 0 = Domingo, 1 = Lunes ... 6 = Sábado */

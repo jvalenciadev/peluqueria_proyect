@@ -7,14 +7,14 @@ import {
 } from 'class-validator';
 
 export class CrearCitaDto {
-  @IsUUID()
+  @IsUUID('loose')
   establecimiento_id!: string;
 
-  @IsUUID()
+  @IsUUID('loose')
   empleado_id!: string;
 
   @IsOptional()
-  @IsUUID()
+  @IsUUID('loose')
   cliente_id?: string;
 
   @IsOptional()

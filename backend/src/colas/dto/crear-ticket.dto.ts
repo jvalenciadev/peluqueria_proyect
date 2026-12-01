@@ -14,23 +14,23 @@ import {
 import { modo_asignacion, origen_ticket } from '@prisma/client';
 
 export class CrearTicketDto {
-  @IsUUID()
+  @IsUUID('loose')
   establecimiento_id!: string;
 
-  @IsUUID()
+  @IsUUID('loose')
   empleado_id!: string;
 
   @IsOptional()
-  @IsUUID()
+  @IsUUID('loose')
   cliente_id?: string;
 
   @IsOptional()
-  @IsUUID()
+  @IsUUID('loose')
   cita_id?: string;
 
   @IsArray()
   @ArrayMinSize(1, { message: 'Debe seleccionar al menos un servicio' })
-  @IsUUID('all', { each: true })
+  @IsUUID('loose', { each: true })
   servicio_ids!: string[];
 
   @IsOptional()
@@ -58,3 +58,4 @@ export class CrearTicketDto {
   @MaxLength(30)
   telefono_invitado?: string;
 }
+

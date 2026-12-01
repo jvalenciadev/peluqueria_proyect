@@ -1,0 +1,80 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+:root {
+  --bg-canvas: #F7F4EE;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EFEAE0;
+  --border-hairline: #E4DDD0;
+  --ink-primary: #161412;
+  --ink-secondary: #686056;
+  --accent-cognac: #B08752;
+  --accent-cognac-hover: #96703F;
+  --state-open: #294D3E;
+  --state-called: #B86B23;
+  --state-danger: #9B362E;
+
+  --tv-bg: #100E0C;
+  --tv-card: #191613;
+  --tv-gold: #D3A86A;
+  --tv-text: #F5F0E8;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  .font-display {
+    font-family: var(--font-display), Georgia, serif;
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Muescas sutiles de pase físico */
+.ticket-pass-notches {
+  position: relative;
+}
+.ticket-pass-notches::before,
+.ticket-pass-notches::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  transform: translateY(-50%);
+  z-index: 2;
+}
+.ticket-pass-notches::before {
+  left: -8px;
+}
+.ticket-pass-notches::after {
+  right: -8px;
+}
+
+@keyframes gentle-halo {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(176, 135, 82, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(176, 135, 82, 0);
+  }
+}
+
+.animate-brass-pulse {
+  animation: gentle-halo 2.4s ease-in-out infinite;
+}

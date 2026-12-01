@@ -16,9 +16,11 @@ Thumbs.db
 **/.env
 **/.env.local
 
-# Node / NestJS Backend
+# Node / NestJS / Next.js
 node_modules/
 dist/
+.next/
+out/
 coverage/
 *.tsbuildinfo
 backend/keys/*.pem

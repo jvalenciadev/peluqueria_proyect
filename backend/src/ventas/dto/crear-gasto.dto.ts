@@ -11,11 +11,11 @@ import {
 import { categoria_gasto } from '@prisma/client';
 
 export class CrearGastoDto {
-  @IsUUID('4')
+  @IsUUID('loose')
   establecimiento_id!: string;
 
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID('loose')
   turno_caja_id?: string;
 
   @IsEnum(categoria_gasto)

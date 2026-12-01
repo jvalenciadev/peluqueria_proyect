@@ -26,6 +26,6 @@ export class DifusionDto {
 
   @IsOptional()
   @IsArray()
-  @IsUUID('4', { each: true })
+  @IsUUID('loose', { each: true })
   usuario_ids?: string[];
 }

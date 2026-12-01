@@ -126,6 +126,31 @@ export class AuthService {
     );
   }
 
+  async refrescarPorToken(tokenRefresco: string): Promise<TokenPair> {
+    let payload: JwtPayload;
+    try {
+      payload = await this.jwt.verifyAsync<JwtPayload>(tokenRefresco, {
+        secret: this.config.get<string>('jwt.refreshSecret'),
+      });
+    } catch {
+      throw new UnauthorizedException('Token de refresco inválido o expirado');
+    }
+
+    if (!payload?.sub || !payload?.jti) {
+      throw new UnauthorizedException('Token de refresco malformado');
+    }
+
+    const key = `refresh:${payload.sub}:${payload.jti}`;
+    const existe = await this.redis.exists(key);
+    if (!existe) {
+      throw new UnauthorizedException('Token de refresco revocado o expirado');
+    }
+
+    // Rotación estricta: invalidar el refresh token anterior antes de emitir el nuevo par
+    await this.redis.del(key);
+    return this.refresh(payload);
+  }
+
   // ─── Olvidé mi clave ──────────────────────────────────────────────────────
 
   async olvideClave(correo: string): Promise<void> {
@@ -256,24 +281,27 @@ export class AuthService {
     correo: string,
     esAdminGlobal: boolean,
   ): Promise<TokenPair> {
-    const jti = uuidv4();
+    const accessJti = uuidv4();
+    const refreshJti = uuidv4();
     const accessTtl = this.config.get<number>('jwt.accessTtl') ?? 900;
     const refreshTtl = this.config.get<number>('jwt.refreshTtl') ?? 604800;
 
-    const payload: JwtPayload = {
+    const basePayload = {
       sub: userId,
       correo,
       es_admin_global: esAdminGlobal,
-      jti,
     };
 
     const [token_acceso, token_refresco] = await Promise.all([
-      this.jwt.signAsync(payload, {
-        expiresIn: accessTtl,
-        secret: this.config.get<string>('jwt.accessSecret'),
-      }),
       this.jwt.signAsync(
-        { ...payload, jti: uuidv4() },
+        { ...basePayload, jti: accessJti },
+        {
+          expiresIn: accessTtl,
+          secret: this.config.get<string>('jwt.accessSecret'),
+        },
+      ),
+      this.jwt.signAsync(
+        { ...basePayload, jti: refreshJti },
         {
           expiresIn: refreshTtl,
           secret: this.config.get<string>('jwt.refreshSecret'),
@@ -281,8 +309,8 @@ export class AuthService {
       ),
     ]);
 
-    // Guardar refresh token en Redis para validación posterior
-    await this.redis.setex(`refresh:${userId}:${jti}`, refreshTtl, 'active');
+    // Guardar refresh token con SU propio jti en Redis para validación y rotación
+    await this.redis.setex(`refresh:${userId}:${refreshJti}`, refreshTtl, 'active');
 
     return { token_acceso, token_refresco, expira_en: accessTtl };
   }

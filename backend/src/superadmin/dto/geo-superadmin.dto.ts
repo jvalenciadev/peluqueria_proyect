@@ -38,7 +38,7 @@ export class ActualizarPaisDto {
 }
 
 export class CrearDepartamentoDto {
-  @IsUUID('4')
+  @IsUUID('loose')
   pais_id: string;
 
   @IsString()
@@ -65,7 +65,7 @@ export class ActualizarDepartamentoDto {
 }
 
 export class CrearCiudadDto {
-  @IsUUID('4')
+  @IsUUID('loose')
   departamento_id: string;
 
   @IsString()

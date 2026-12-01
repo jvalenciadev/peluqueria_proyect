@@ -34,7 +34,7 @@ export class CreateEstablecimientoDto {
   @MaxLength(255)
   direccion!: string;
 
-  @IsUUID()
+  @IsUUID('loose')
   ciudad_id!: string;
 
   @IsOptional()

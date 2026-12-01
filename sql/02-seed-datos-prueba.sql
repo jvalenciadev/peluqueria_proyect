@@ -300,7 +300,7 @@ BEGIN
             INSERT INTO tickets_cola (
                 id, negocio_id, establecimiento_id, empleado_id, cliente_id, numero_ticket, fecha_cola,
                 origen, modo_asignacion, estado, posicion_cola, duracion_total_estimada_min, precio_total,
-                inicio_estimado_en, fin_estimado_en
+                inicio_estimado_en, fin_estimado_en, llamado_en, iniciado_en
             ) VALUES (
                 v_ticket_id, v_negocios[v_neg_idx], v_estabs[v_est_idx], v_emps[k], v_clientes[1 + ((k * 3 + v_pos) % 100)],
                 'Q' || LPAD(k::text, 2, '0') || '-' || v_pos, CURRENT_DATE,
@@ -309,7 +309,9 @@ BEGIN
                 CASE WHEN v_pos = 1 THEN 'EN_ATENCION'::estado_ticket WHEN v_pos = 2 THEN 'LLAMADO'::estado_ticket ELSE 'ESPERANDO'::estado_ticket END,
                 v_pos, 30, 50.00,
                 now() + (((v_pos - 1) * 30) || ' minutes')::interval,
-                now() + ((v_pos * 30) || ' minutes')::interval
+                now() + ((v_pos * 30) || ' minutes')::interval,
+                CASE WHEN v_pos IN (1, 2) THEN now() - interval '2 minutes' ELSE NULL END,
+                CASE WHEN v_pos = 1 THEN now() ELSE NULL END
             );
         END LOOP;
     END LOOP;

@@ -25,8 +25,9 @@ export class ColasService {
     empleadoId?: string,
   ) {
     const fechaCola = this.disponibilidad.obtenerFechaColaBolivia();
+    const ahora = new Date();
 
-    return this.prisma.withRls((tx) =>
+    const tickets = await this.prisma.withRls((tx) =>
       tx.tickets_cola.findMany({
         where: {
           negocio_id: negocioId,
@@ -55,6 +56,31 @@ export class ColasService {
         ],
       }),
     );
+
+    const minutosPorEmpleado = new Map<string, number>();
+
+    // Primero sumar el tiempo restante del ticket EN_ATENCION / PAUSADO de cada barbero
+    for (const t of tickets) {
+      if (t.estado === 'EN_ATENCION' || t.estado === 'PAUSADO') {
+        const rest = this.disponibilidad.calcularMinutosRestantesEnAtencion(t, ahora);
+        minutosPorEmpleado.set(
+          t.empleado_id,
+          (minutosPorEmpleado.get(t.empleado_id) ?? 0) + rest,
+        );
+      }
+    }
+
+    return tickets.map((t) => {
+      if (t.estado === 'EN_ATENCION' || t.estado === 'PAUSADO') {
+        return { ...t, eta_minutos: 0 };
+      }
+      const etaMin = minutosPorEmpleado.get(t.empleado_id) ?? 0;
+      minutosPorEmpleado.set(
+        t.empleado_id,
+        etaMin + t.duracion_total_estimada_min,
+      );
+      return { ...t, eta_minutos: etaMin };
+    });
   }
 
   async obtenerTicket(negocioId: string, ticketId: string) {
@@ -85,6 +111,11 @@ export class ColasService {
           estado: true,
           posicion_cola: true,
           inicio_estimado_en: true,
+          duracion_total_estimada_min: true,
+          llamado_en: true,
+          iniciado_en: true,
+          pausado_en: true,
+          segundos_pausados: true,
           empleado_id: true,
           establecimiento_id: true,
           fecha_cola: true,
@@ -92,19 +123,50 @@ export class ColasService {
       });
       if (!ticket) throw new NotFoundException('Ticket no encontrado');
 
-      const personasAdelante =
-        ticket.estado === 'ESPERANDO' && ticket.posicion_cola !== null
-          ? await tx.tickets_cola.count({
-              where: {
-                negocio_id: negocioId,
-                establecimiento_id: ticket.establecimiento_id,
-                empleado_id: ticket.empleado_id,
-                fecha_cola: ticket.fecha_cola,
-                estado: { in: ['ESPERANDO', 'LLAMADO', 'EN_ATENCION'] },
-                posicion_cola: { lt: ticket.posicion_cola },
-              },
-            })
-          : 0;
+      const ahora = new Date();
+      let personasAdelante = 0;
+      let etaMinutos = 0;
+
+      if (ticket.estado === 'ESPERANDO' || ticket.estado === 'LLAMADO') {
+        const previos = await tx.tickets_cola.findMany({
+          where: {
+            negocio_id: negocioId,
+            establecimiento_id: ticket.establecimiento_id,
+            empleado_id: ticket.empleado_id,
+            fecha_cola: ticket.fecha_cola,
+            estado: { in: ['ESPERANDO', 'LLAMADO', 'EN_ATENCION', 'PAUSADO'] },
+            id: { not: ticket.id },
+          },
+          select: {
+            id: true,
+            estado: true,
+            posicion_cola: true,
+            duracion_total_estimada_min: true,
+            iniciado_en: true,
+            pausado_en: true,
+            segundos_pausados: true,
+          },
+        });
+
+        for (const p of previos) {
+          const vaAdelante =
+            p.estado === 'EN_ATENCION' ||
+            p.estado === 'PAUSADO' ||
+            (ticket.posicion_cola !== null &&
+              p.posicion_cola !== null &&
+              p.posicion_cola < ticket.posicion_cola);
+          if (!vaAdelante) continue;
+          personasAdelante += 1;
+          if (p.estado === 'EN_ATENCION' || p.estado === 'PAUSADO') {
+            etaMinutos += this.disponibilidad.calcularMinutosRestantesEnAtencion(
+              p,
+              ahora,
+            );
+          } else {
+            etaMinutos += p.duracion_total_estimada_min;
+          }
+        }
+      }
 
       return {
         ticket_id: ticket.id,
@@ -112,7 +174,12 @@ export class ColasService {
         estado: ticket.estado,
         posicion_cola: ticket.posicion_cola,
         personas_adelante: personasAdelante,
+        eta_minutos: etaMinutos,
         inicio_estimado_en: ticket.inicio_estimado_en,
+        llamado_en: ticket.llamado_en,
+        iniciado_en: ticket.iniciado_en,
+        pausado_en: ticket.pausado_en,
+        segundos_pausados: ticket.segundos_pausados,
       };
     });
   }
@@ -286,7 +353,7 @@ export class ColasService {
       ['ESPERANDO', 'LLAMADO'],
       'EN_ATENCION',
       'TICKET_EN_ATENCION',
-      { iniciado_en: new Date() },
+      { iniciado_en: new Date(), pausado_en: null, segundos_pausados: 0 },
       'Inicio de atención',
     );
   }
@@ -339,29 +406,86 @@ export class ColasService {
   }
 
   async completarTicket(negocioId: string, ticketId: string, userId: string) {
-    return this.transicionarEstado(
-      negocioId,
-      ticketId,
-      userId,
-      ['EN_ATENCION', 'PAUSADO'],
-      'COMPLETADO',
-      'TICKET_COMPLETADO',
-      { completado_en: new Date(), posicion_cola: null },
-      'Servicio completado',
-    );
+    return this.prisma.withRls(async (tx) => {
+      const actual = await tx.tickets_cola.findFirst({
+        where: { id: ticketId, negocio_id: negocioId },
+      });
+      if (!actual) throw new NotFoundException('Ticket no encontrado');
+      if (!['EN_ATENCION', 'PAUSADO'].includes(actual.estado)) {
+        throw new ConflictException(
+          `Transición inválida: ${actual.estado} → COMPLETADO`,
+        );
+      }
+
+      await this.lockService.adquirirLockEmpleado(actual.empleado_id, tx);
+
+      const actualizado = await this.aplicarTransicion(
+        tx,
+        negocioId,
+        actual.id,
+        actual.establecimiento_id,
+        actual.estado,
+        'COMPLETADO',
+        'TICKET_COMPLETADO',
+        userId,
+        { completado_en: new Date(), posicion_cola: null },
+        'Servicio completado',
+      );
+
+      await this.compactarColaYRecalcularEtas(
+        tx,
+        actual.establecimiento_id,
+        actual.empleado_id,
+        actual.fecha_cola,
+      );
+
+      return actualizado;
+    });
   }
 
   async marcarNoAsistio(negocioId: string, ticketId: string, userId: string) {
-    return this.transicionarEstado(
-      negocioId,
-      ticketId,
-      userId,
-      ['ESPERANDO', 'LLAMADO'],
-      'NO_ASISTIO',
-      'TICKET_NO_ASISTIO',
-      { cancelado_en: new Date(), posicion_cola: null },
-      'Cliente no asistió al llamado',
-    );
+    return this.prisma.withRls(async (tx) => {
+      const actual = await tx.tickets_cola.findFirst({
+        where: { id: ticketId, negocio_id: negocioId },
+      });
+      if (!actual) throw new NotFoundException('Ticket no encontrado');
+      if (!['ESPERANDO', 'LLAMADO'].includes(actual.estado)) {
+        throw new ConflictException(
+          `Transición inválida: ${actual.estado} → NO_ASISTIO`,
+        );
+      }
+
+      await this.lockService.adquirirLockEmpleado(actual.empleado_id, tx);
+
+      const actualizado = await this.aplicarTransicion(
+        tx,
+        negocioId,
+        actual.id,
+        actual.establecimiento_id,
+        actual.estado,
+        'NO_ASISTIO',
+        'TICKET_NO_ASISTIO',
+        userId,
+        { cancelado_en: new Date(), posicion_cola: null },
+        'Cliente no asistió al llamado',
+      );
+
+      if (actual.cliente_id) {
+        await tx.clientes.update({
+          where: { id: actual.cliente_id },
+          data: { cantidad_inasistencias: { increment: 1 } },
+        });
+      }
+
+      await this.compactarColaYRecalcularEtas(
+        tx,
+        actual.establecimiento_id,
+        actual.empleado_id,
+        actual.fecha_cola,
+      );
+
+      return actualizado;
+    });
   }
 
   async cancelarTicket(
@@ -370,20 +494,45 @@ export class ColasService {
     userId: string,
     motivo?: string,
   ) {
-    return this.transicionarEstado(
-      negocioId,
-      ticketId,
-      userId,
-      ['ESPERANDO', 'LLAMADO'],
-      'CANCELADO',
-      'TICKET_CANCELADO',
-      {
-        cancelado_en: new Date(),
-        posicion_cola: null,
-        motivo_cancelacion: motivo ?? 'Cancelado por usuario',
-      },
-      motivo ?? 'Cancelado',
-    );
+    return this.prisma.withRls(async (tx) => {
+      const actual = await tx.tickets_cola.findFirst({
+        where: { id: ticketId, negocio_id: negocioId },
+      });
+      if (!actual) throw new NotFoundException('Ticket no encontrado');
+      if (!['ESPERANDO', 'LLAMADO', 'PAUSADO'].includes(actual.estado)) {
+        throw new ConflictException(
+          `Transición inválida: ${actual.estado} → CANCELADO`,
+        );
+      }
+
+      await this.lockService.adquirirLockEmpleado(actual.empleado_id, tx);
+
+      const actualizado = await this.aplicarTransicion(
+        tx,
+        negocioId,
+        actual.id,
+        actual.establecimiento_id,
+        actual.estado,
+        'CANCELADO',
+        'TICKET_CANCELADO',
+        userId,
+        {
+          cancelado_en: new Date(),
+          posicion_cola: null,
+          motivo_cancelacion: motivo ?? 'Cancelado por usuario',
+        },
+        motivo ?? 'Cancelado',
+      );
+
+      await this.compactarColaYRecalcularEtas(
+        tx,
+        actual.establecimiento_id,
+        actual.empleado_id,
+        actual.fecha_cola,
+      );
+
+      return actualizado;
+    });
   }
 
   async transferirTicket(
@@ -449,6 +598,13 @@ export class ColasService {
         userId,
         { posicion_cola: null },
         dto.motivo ?? `Transferido a empleado ${dto.nuevo_empleado_id}`,
+      );
+
+      await this.compactarColaYRecalcularEtas(
+        tx,
+        actual.establecimiento_id,
+        actual.empleado_id,
+        actual.fecha_cola,
       );
 
       const { posicion, inicioEstimado, finEstimado, numeroTicket } =
@@ -518,6 +674,63 @@ export class ColasService {
   }
 
   // ─── Helpers privados ────────────────────────────────────────────────────
+
+  private async compactarColaYRecalcularEtas(
+    tx: Parameters<Parameters<PrismaService['withRls']>[0]>[0],
+    establecimientoId: string,
+    empleadoId: string,
+    fechaCola: Date,
+  ) {
+    const activos = await tx.tickets_cola.findMany({
+      where: {
+        establecimiento_id: establecimientoId,
+        empleado_id: empleadoId,
+        fecha_cola: fechaCola,
+        estado: { in: ['ESPERANDO', 'LLAMADO', 'EN_ATENCION', 'PAUSADO'] },
+      },
+      orderBy: [{ posicion_cola: 'asc' }, { creado_en: 'asc' }],
+      select: {
+        id: true,
+        estado: true,
+        posicion_cola: true,
+        duracion_total_estimada_min: true,
+        iniciado_en: true,
+        pausado_en: true,
+        segundos_pausados: true,
+      },
+    });
+
+    const ahora = new Date();
+    let cursorMs = ahora.getTime();
+
+    // Limpiar posiciones temporalmente si hubiera riesgo de intercambio por desorden
+    for (let idx = 0; idx < activos.length; idx++) {
+      const item = activos[idx]!;
+      const nuevaPos = idx + 1;
+      let nuevoInicio = item.estado === 'EN_ATENCION' || item.estado === 'PAUSADO' ? undefined : new Date(cursorMs);
+      let nuevoFin = item.estado === 'EN_ATENCION' || item.estado === 'PAUSADO'
+        ? undefined
+        : new Date(cursorMs + item.duracion_total_estimada_min * 60_000);
+
+      if (item.estado === 'EN_ATENCION' || item.estado === 'PAUSADO') {
+        const restMin = this.disponibilidad.calcularMinutosRestantesEnAtencion(item, ahora);
+        cursorMs += restMin * 60_000;
+      } else {
+        cursorMs += item.duracion_total_estimada_min * 60_000;
+      }
+
+      if (item.posicion_cola !== nuevaPos || nuevoInicio) {
+        await tx.tickets_cola.update({
+          where: { id: item.id },
+          data: {
+            ...(item.posicion_cola !== nuevaPos ? { posicion_cola: nuevaPos } : {}),
+            ...(nuevoInicio ? { inicio_estimado_en: nuevoInicio, fin_estimado_en: nuevoFin } : {}),
+            actualizado_en: ahora,
+          },
+        });
+      }
+    }
+  }
 
   private async transicionarEstado(
     negocioId: string,

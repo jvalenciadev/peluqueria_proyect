@@ -12,7 +12,7 @@ import {
 } from 'class-validator';
 
 export class CreateServicioDto {
-  @IsUUID()
+  @IsUUID('loose')
   categoria_id!: string;
 
   @IsString()

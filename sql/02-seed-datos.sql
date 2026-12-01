@@ -130,29 +130,40 @@ WHERE NOT EXISTS (
 
 -- 7. Notificaciones de prueba para dueno1@negocio.pe
 INSERT INTO notificaciones (id, negocio_id, usuario_id, tipo_evento, canal, destinatario, titulo, cuerpo, estado)
-VALUES
-    (
-        'f0000000-0000-0000-0000-000000000001',
-        'a0000000-0000-0000-0000-000000000001',
-        '576f173c-4c01-44b6-a447-e93560ba8e1d',
-        'TICKET_CREADO',
-        'PUSH',
-        'dueno1@negocio.pe',
-        'Nuevo cliente en cola',
-        'Carlos Prueba se unió a la cola de Sucursal Central.',
-        'ENVIADO'
-    ),
-    (
-        'f0000000-0000-0000-0000-000000000002',
-        'a0000000-0000-0000-0000-000000000001',
-        '576f173c-4c01-44b6-a447-e93560ba8e1d',
-        'COMPRA_CONFIRMADA',
-        'CORREO',
-        'dueno1@negocio.pe',
-        'Compra de stock confirmada',
-        'Ingreso de mercadería registrado en Sucursal Central.',
-        'ENVIADO'
-    )
+SELECT
+    v.id,
+    v.negocio_id,
+    u.id,
+    v.tipo_evento::evento_notificacion,
+    v.canal::canal_notificacion,
+    v.destinatario,
+    v.titulo,
+    v.cuerpo,
+    v.estado::estado_notificacion
+FROM (
+    VALUES
+        (
+            'f0000000-0000-0000-0000-000000000001'::uuid,
+            'a0000000-0000-0000-0000-000000000001'::uuid,
+            'TICKET_CREADO',
+            'PUSH',
+            'dueno1@negocio.pe',
+            'Nuevo cliente en cola',
+            'Carlos Prueba se unió a la cola de Sucursal Central.',
+            'ENVIADO'
+        ),
+        (
+            'f0000000-0000-0000-0000-000000000002'::uuid,
+            'a0000000-0000-0000-0000-000000000001'::uuid,
+            'COMPRA_CONFIRMADA',
+            'CORREO',
+            'dueno1@negocio.pe',
+            'Compra de stock confirmada',
+            'Ingreso de mercadería registrado en Sucursal Central.',
+            'ENVIADO'
+        )
+) AS v(id, negocio_id, tipo_evento, canal, destinatario, titulo, cuerpo, estado)
+JOIN usuarios u ON u.correo = 'dueno1@negocio.pe'
 ON CONFLICT (id) DO NOTHING;
 
 COMMIT;
